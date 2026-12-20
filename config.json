@@ -1,0 +1,211 @@
+{
+  "store": {
+    "name": "Trendy tees",
+    "tagline": "Everyday tees and fleece, made in substantial cotton and considered fits.",
+    "logo": "",
+    "favicon": "",
+    "currency": "USD",
+    "currencySymbol": "$"
+  },
+  "design": {
+    "theme": "light",
+    "primaryColor": "#22251F",
+    "accentColor": "#C24E17",
+    "successColor": "#2A5C3E",
+    "dangerColor": "#B83842",
+    "bgColor": "#F6F4EE",
+    "cardColor": "#FFFFFF",
+    "headingFont": "Inter Tight",
+    "bodyFont": "Inter Tight",
+    "borderRadius": "16",
+    "buttonStyle": "rounded",
+    "heroStyle": "editorial",
+    "cardHoverEffect": "lift",
+    "productColumns": 3,
+    "stageColor": "#FFD4B0",
+    "inkColor": "#1C1008",
+    "panelColor": "#FFF7F0",
+    "tintColor": "#FFE8D6",
+    "shopBgColor": "#F6F4EE",
+    "shopInkColor": "#22251F"
+  },
+  "announcement": {
+    "enabled": false,
+    "text": "Free shipping on all orders above $150!",
+    "bgColor": "#22251F",
+    "textColor": "#FFFFFF"
+  },
+  "hero": {
+    "enabled": true,
+    "headline": "Shop all",
+    "headlineEm": "all",
+    "subheadline": "Everyday tees and fleece, made in substantial cotton and considered fits.",
+    "ctaText": "Shop all",
+    "ctaUrl": "#products",
+    "backgroundImage": ""
+  },
+  "nav": {
+    "home": "Home",
+    "shop": "Shop all",
+    "customize": "Customize",
+    "journal": "Journal",
+    "saved": "Saved",
+    "bag": "Bag"
+  },
+  "journal": {
+    "title": "Notes on the pieces",
+    "notes": [
+      {
+        "title": "A closer look at the fleece",
+        "body": "Dense loopback cotton, brushed on the inside and left clean at the neckline. Warm without feeling bulky."
+      },
+      {
+        "title": "Colour, after the wash",
+        "body": "Garment dye gives the Coral tee its softened colour; an enzyme wash takes the edge off the Cobalt jersey."
+      }
+    ]
+  },
+  "categories": {
+    "tee": {
+      "label": "T-shirts"
+    },
+    "hoodie": {
+      "label": "Hoodies"
+    }
+  },
+  "productOptions": [
+    {
+      "id": "size",
+      "label": "Size",
+      "type": "size",
+      "options": [
+        { "name": "Small", "code": "S" },
+        { "name": "Medium", "code": "M" },
+        { "name": "Large", "code": "L" },
+        { "name": "X-Large", "code": "XL" }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "type": "swatch",
+      "options": [
+        { "name": "Boxy", "color": "#1C1E24" },
+        { "name": "Relaxed", "color": "#5A6070" },
+        { "name": "Tailored", "color": "#9BA2B2" },
+        { "name": "Oversized", "color": "#D6DAE3" }
+      ]
+    },
+    {
+      "id": "fabric",
+      "label": "Wash",
+      "type": "swatch",
+      "options": [
+        { "name": "Garment Dyed", "color": "#C24E17" },
+        { "name": "Enzyme Soft", "color": "#5B32A3" },
+        { "name": "Raw Cotton", "color": "#EFE7D8" },
+        { "name": "Mineral Wash", "color": "#395541" }
+      ]
+    },
+    {
+      "id": "print",
+      "label": "Finish",
+      "type": "swatch",
+      "options": [
+        { "name": "Blank", "color": "#FFFFFF" },
+        { "name": "Chest Crest", "color": "#1B1D22" },
+        { "name": "Back Script", "color": "#244CA8" },
+        { "name": "Tonal Stitch", "color": "#D8C7A8" }
+      ]
+    }
+  ],
+  "contact": {
+    "channels": {
+      "whatsapp": "",
+      "telegram": "",
+      "instagram": "",
+      "facebook": "",
+      "email": "",
+      "phone": "",
+      "twitter": ""
+    },
+    "primaryChannel": "whatsapp",
+    "checkoutChannels": ["whatsapp", "telegram", "email"],
+    "orderMessage": "Hi! I want to place an order.",
+    "floatingButton": false,
+    "floatingChannel": "whatsapp"
+  },
+  "checkout": {
+    "paymentMethod": "cod",
+    "deliveryNote": "Our team will contact you to confirm your delivery address and timing.",
+    "showOrderId": true,
+    "thankYouMessage": "Thank you for your order! We will be in touch shortly.",
+    "requirePhone": true,
+    "requireEmail": false,
+    "defaultCountry": "United States",
+    "shippingFee": 0,
+    "freeShippingThreshold": 150,
+    "taxPercent": 0
+  },
+  "coupons": [],
+  "payments": {
+    "methods": {
+      "cod": true,
+      "social": true,
+      "stripe": false,
+      "paypal": false,
+      "razorpay": false
+    },
+    "order": ["cod", "social", "stripe", "paypal", "razorpay"],
+    "stripe": {
+      "publishableKey": "",
+      "note": "Requires Vercel hosting. Set STRIPE_SECRET_KEY as a Vercel Environment Variable."
+    },
+    "paypal": {
+      "clientId": "",
+      "currency": "USD"
+    },
+    "razorpay": {
+      "keyId": ""
+    }
+  },
+  "congrats": {
+    "heading": "Order Placed Successfully!",
+    "message": "Thank you for shopping with us. We'll get your order ready right away.",
+    "imageUrl": "",
+    "videoUrl": "",
+    "audioUrl": ""
+  },
+  "features": {
+    "search": true,
+    "categories": true,
+    "cart": true,
+    "wishlist": true,
+    "relatedProducts": true,
+    "productSpecs": true,
+    "stockBadge": true,
+    "floatingContact": false,
+    "recentlyViewed": true
+  },
+  "footer": {
+    "tagline": "Made with love.",
+    "showPoweredBy": false
+  },
+  "about": {
+    "story": "We started Trendy tees because we believe in doing a few things really well, instead of everything halfway. Every piece is made in substantial cotton with fits we genuinely wear ourselves.",
+    "mission": "We check every garment ourselves before it goes live — no exceptions."
+  },
+  "business": {
+    "legalName": "Trendy tees",
+    "address": "",
+    "supportEmail": "",
+    "supportPhone": "",
+    "returnsWindowDays": "30",
+    "shippingNote": "Orders are usually processed within 1-2 business days."
+  },
+  "legal": {
+    "privacyNotes": "",
+    "termsNotes": "",
+    "returnsNotes": ""
+  }
+}

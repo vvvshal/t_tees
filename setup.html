@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Setup — Trendy tees</title>
+  <style>
+    :root { --bg:#F6F4EE; --card:#FFFFFF; --line:rgba(34,37,31,.14); --ink:#22251F; --muted:rgba(34,37,31,.62); --accent:#C24E17; --green:#2A5C3E; --red:#B83842; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:14px; }
+    button,input,select,textarea { font:inherit; }
+    a { color:inherit; }
+    .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 100px; }
+    .login { max-width:420px; margin:10vh auto 0; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; }
+    .login h1 { margin:0 0 8px; font-size:28px; letter-spacing:-.04em; }
+    .login p { margin:0 0 20px; color:var(--muted); }
+    .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:22px; }
+    .brand { font-size:21px; font-weight:650; letter-spacing:-.04em; text-decoration:none; }
+    .brand span { color:var(--accent); }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:9px 14px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:13px; }
+    .btn:hover { border-color:var(--ink); }
+    .btn.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 4px; font-size:17px; letter-spacing:-.02em; }
+    .card p.sub { margin:0 0 16px; color:var(--muted); font-size:13px; line-height:1.55; }
+    .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .field { margin-bottom:12px; }
+    .field.full { grid-column:1 / -1; }
+    label { display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--muted); }
+    input[type=text], input[type=password], input[type=number], input[type=email], select, textarea {
+      width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--ink); }
+    textarea { min-height:80px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; line-height:1.5; }
+    .check { display:flex; align-items:center; gap:8px; font-size:13px; margin:8px 0; }
+    .check input { width:auto; }
+    .check label { margin:0; color:var(--ink); font-size:13px; font-weight:500; }
+    .sticky-save { position:fixed; left:0; right:0; bottom:0; background:rgba(246,244,238,.94); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:12px 20px; z-index:20; }
+    .sticky-save .inner { max-width:1040px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .msg { min-height:18px; font-size:12px; }
+    .msg.err { color:var(--red); }
+    .msg.ok { color:var(--green); }
+    .muted { color:var(--muted); }
+    @media (max-width:720px){ .grid2,.grid3 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="wrap">
+    <div class="login">
+      <h1>Site <span style="color:var(--accent)">setup</span></h1>
+      <p>Edit store settings, design, checkout and contact options. Password is configured with <code>SETUP_PASSWORD</code>.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="setupPassword">Setup password</label>
+          <input id="setupPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Sign in</button>
+        <p class="msg err" id="loginMsg"></p>
+      </form>
+      <p style="margin:16px 0 0;font-size:12px"><a href="./admin.html" style="color:var(--muted)">Open admin</a> · <a href="./index.html" style="color:var(--muted)">View store</a></p>
+    </div>
+  </div>
+
+  <div id="appView" class="wrap" style="display:none">
+    <header class="top">
+      <a class="brand" href="./index.html">Trendy <span>tees</span> <span style="font-size:12px;font-weight:500;color:var(--muted)">/ setup</span></a>
+      <div class="actions">
+        <a class="btn" href="./admin.html">Admin</a>
+        <a class="btn" href="./index.html" target="_blank">View store ↗</a>
+        <button class="btn" id="reloadBtn" type="button">Reload</button>
+        <button class="btn" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <form id="setupForm">
+      <div class="card">
+        <h2>Store identity</h2>
+        <p class="sub">Name shown in the logo, page title and order records.</p>
+        <div class="grid2">
+          <div class="field"><label>Store name</label><input type="text" data-path="store.name" /></div>
+          <div class="field"><label>Currency code</label><input type="text" data-path="store.currency" placeholder="USD" /></div>
+          <div class="field full"><label>Tagline</label><input type="text" data-path="store.tagline" /></div>
+          <div class="field"><label>Currency symbol</label><input type="text" data-path="store.currencySymbol" placeholder="$" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Design &amp; colours</h2>
+        <p class="sub">These colours feed the storefront CSS variables. Product-specific palettes live on each product in Admin.</p>
+        <div class="grid3">
+          <div class="field"><label>Primary / ink</label><input type="text" data-path="design.primaryColor" placeholder="#22251F" /></div>
+          <div class="field"><label>Accent</label><input type="text" data-path="design.accentColor" placeholder="#C24E17" /></div>
+          <div class="field"><label>Page background</label><input type="text" data-path="design.bgColor" placeholder="#F6F4EE" /></div>
+          <div class="field"><label>Card colour</label><input type="text" data-path="design.cardColor" placeholder="#FFFFFF" /></div>
+          <div class="field"><label>Shop background</label><input type="text" data-path="design.shopBgColor" placeholder="#F6F4EE" /></div>
+          <div class="field"><label>Shop text</label><input type="text" data-path="design.shopInkColor" placeholder="#22251F" /></div>
+          <div class="field"><label>Stage colour</label><input type="text" data-path="design.stageColor" placeholder="#FFD4B0" /></div>
+          <div class="field"><label>Ink on stage</label><input type="text" data-path="design.inkColor" placeholder="#1C1008" /></div>
+          <div class="field"><label>Corner radius</label><input type="text" data-path="design.borderRadius" placeholder="16" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Announcement bar</h2>
+        <p class="sub">Optional fixed strip across the top of the storefront.</p>
+        <div class="check"><input type="checkbox" id="annEnabled" data-path="announcement.enabled" data-type="bool" /><label for="annEnabled">Show announcement bar</label></div>
+        <div class="grid3">
+          <div class="field full"><label>Text</label><input type="text" data-path="announcement.text" /></div>
+          <div class="field"><label>Background</label><input type="text" data-path="announcement.bgColor" placeholder="#22251F" /></div>
+          <div class="field"><label>Text colour</label><input type="text" data-path="announcement.textColor" placeholder="#FFFFFF" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hero &amp; navigation</h2>
+        <p class="sub">Headline copy and top-nav labels.</p>
+        <div class="grid2">
+          <div class="field full"><label>Hero headline</label><input type="text" data-path="hero.headline" /></div>
+          <div class="field full"><label>Hero subheadline</label><input type="text" data-path="hero.subheadline" /></div>
+          <div class="field"><label>Hero CTA text</label><input type="text" data-path="hero.ctaText" /></div>
+          <div class="field"><label>Nav: Home</label><input type="text" data-path="nav.home" /></div>
+          <div class="field"><label>Nav: Shop</label><input type="text" data-path="nav.shop" /></div>
+          <div class="field"><label>Nav: Customize</label><input type="text" data-path="nav.customize" /></div>
+          <div class="field"><label>Nav: Journal</label><input type="text" data-path="nav.journal" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Categories &amp; journal</h2>
+        <p class="sub">Categories is a JSON object keyed by category slug. Journal notes is a JSON array of <code>{ "title", "body" }</code>.</p>
+        <div class="grid2">
+          <div class="field full"><label>Journal title</label><input type="text" data-path="journal.title" /></div>
+          <div class="field full"><label>Categories (JSON)</label><textarea data-path="categories" data-json="object">{}</textarea></div>
+          <div class="field full"><label>Journal notes (JSON array)</label><textarea data-path="journal.notes" data-json="array">[]</textarea></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Product options (customizer)</h2>
+        <p class="sub">JSON array used for the garment customizer tabs on the homepage and product detail options. Each item: <code>{ "id", "label", "type": "size"|"swatch", "options": [{ "name", "code"/"color" }] }</code>. Leave as <code>[]</code> to use built-in defaults.</p>
+        <div class="field"><textarea data-path="productOptions" data-json="array">[]</textarea></div>
+      </div>
+
+      <div class="card">
+        <h2>Contact channels</h2>
+        <div class="grid3">
+          <div class="field"><label>WhatsApp</label><input type="text" data-path="contact.channels.whatsapp" /></div>
+          <div class="field"><label>Telegram</label><input type="text" data-path="contact.channels.telegram" /></div>
+          <div class="field"><label>Instagram</label><input type="text" data-path="contact.channels.instagram" /></div>
+          <div class="field"><label>Facebook</label><input type="text" data-path="contact.channels.facebook" /></div>
+          <div class="field"><label>Email</label><input type="text" data-path="contact.channels.email" /></div>
+          <div class="field"><label>Phone</label><input type="text" data-path="contact.channels.phone" /></div>
+          <div class="field"><label>X / Twitter</label><input type="text" data-path="contact.channels.twitter" /></div>
+          <div class="field"><label>Primary channel</label><input type="text" data-path="contact.primaryChannel" placeholder="whatsapp" /></div>
+          <div class="field"><label>Floating channel</label><input type="text" data-path="contact.floatingChannel" placeholder="whatsapp" /></div>
+          <div class="field full"><label>Order message</label><input type="text" data-path="contact.orderMessage" /></div>
+        </div>
+        <div class="check"><input type="checkbox" id="floatingBtn" data-path="contact.floatingButton" data-type="bool" /><label for="floatingBtn">Show floating contact button</label></div>
+      </div>
+
+      <div class="card">
+        <h2>Checkout, shipping &amp; tax</h2>
+        <p class="sub">Totals are recomputed on the server when an order is placed.</p>
+        <div class="grid3">
+          <div class="field"><label>Shipping fee (number)</label><input type="number" min="0" step="0.01" data-path="checkout.shippingFee" data-type="number" /></div>
+          <div class="field"><label>Free shipping over</label><input type="number" min="0" step="0.01" data-path="checkout.freeShippingThreshold" data-type="number" /></div>
+          <div class="field"><label>Tax %</label><input type="number" min="0" step="0.01" data-path="checkout.taxPercent" data-type="number" /></div>
+          <div class="field"><label>Default payment method</label><input type="text" data-path="checkout.paymentMethod" placeholder="cod" /></div>
+          <div class="field"><label>Default country</label><input type="text" data-path="checkout.defaultCountry" /></div>
+          <div class="field full"><label>Delivery note</label><input type="text" data-path="checkout.deliveryNote" /></div>
+          <div class="field full"><label>Thank-you message</label><input type="text" data-path="checkout.thankYouMessage" /></div>
+        </div>
+        <div class="check"><input type="checkbox" id="reqPhone" data-path="checkout.requirePhone" data-type="bool" /><label for="reqPhone">Require phone number</label></div>
+        <div class="check"><input type="checkbox" id="reqEmail" data-path="checkout.requireEmail" data-type="bool" /><label for="reqEmail">Require email address</label></div>
+        <div class="check"><input type="checkbox" id="showOrderId" data-path="checkout.showOrderId" data-type="bool" /><label for="showOrderId">Show order ID</label></div>
+      </div>
+
+      <div class="card">
+        <h2>Payments</h2>
+        <p class="sub">Stripe requires <code>STRIPE_SECRET_KEY</code> in Vercel environment variables. Public keys only are stored here.</p>
+        <div class="grid2">
+          <div class="check"><input type="checkbox" id="payCod" data-path="payments.methods.cod" data-type="bool" /><label for="payCod">Cash on Delivery</label></div>
+          <div class="check"><input type="checkbox" id="paySocial" data-path="payments.methods.social" data-type="bool" /><label for="paySocial">Order via Message</label></div>
+          <div class="check"><input type="checkbox" id="payStripe" data-path="payments.methods.stripe" data-type="bool" /><label for="payStripe">Stripe card payments</label></div>
+          <div class="check"><input type="checkbox" id="payPaypal" data-path="payments.methods.paypal" data-type="bool" /><label for="payPaypal">PayPal</label></div>
+          <div class="check"><input type="checkbox" id="payRazorpay" data-path="payments.methods.razorpay" data-type="bool" /><label for="payRazorpay">Razorpay</label></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Stripe publishable key</label><input type="text" data-path="payments.stripe.publishableKey" /></div>
+          <div class="field"><label>PayPal client ID</label><input type="text" data-path="payments.paypal.clientId" /></div>
+          <div class="field"><label>Razorpay key ID</label><input type="text" data-path="payments.razorpay.keyId" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Coupons</h2>
+        <p class="sub">JSON array of coupons. Example: <code>[{ "code": "WELCOME10", "percent": 10, "active": true, "minSubtotal": 50 }]</code>. You can also use <code>"amount": 15</code> for a fixed discount.</p>
+        <div class="field"><textarea data-path="coupons" data-json="array">[]</textarea></div>
+      </div>
+
+      <div class="card">
+        <h2>About, business &amp; legal</h2>
+        <div class="grid2">
+          <div class="field full"><label>About story</label><textarea data-path="about.story"></textarea></div>
+          <div class="field full"><label>About mission</label><textarea data-path="about.mission"></textarea></div>
+          <div class="field"><label>Legal business name</label><input type="text" data-path="business.legalName" /></div>
+          <div class="field"><label>Support email</label><input type="text" data-path="business.supportEmail" /></div>
+          <div class="field"><label>Support phone</label><input type="text" data-path="business.supportPhone" /></div>
+          <div class="field"><label>Returns window (days)</label><input type="text" data-path="business.returnsWindowDays" /></div>
+          <div class="field full"><label>Shipping note</label><input type="text" data-path="business.shippingNote" /></div>
+          <div class="field full"><label>Privacy notes</label><textarea data-path="legal.privacyNotes"></textarea></div>
+          <div class="field full"><label>Terms notes</label><textarea data-path="legal.termsNotes"></textarea></div>
+          <div class="field full"><label>Returns notes</label><textarea data-path="legal.returnsNotes"></textarea></div>
+          <div class="field full"><label>Footer tagline</label><input type="text" data-path="footer.tagline" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Order confirmation page</h2>
+        <div class="grid2">
+          <div class="field"><label>Heading</label><input type="text" data-path="congrats.heading" /></div>
+          <div class="field"><label>Message</label><input type="text" data-path="congrats.message" /></div>
+          <div class="field"><label>Image URL</label><input type="text" data-path="congrats.imageUrl" /></div>
+          <div class="field"><label>Video URL</label><input type="text" data-path="congrats.videoUrl" /></div>
+          <div class="field"><label>Audio URL</label><input type="text" data-path="congrats.audioUrl" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Features</h2>
+        <div class="grid2">
+          <div class="check"><input type="checkbox" id="fSearch" data-path="features.search" data-type="bool" /><label for="fSearch">Search</label></div>
+          <div class="check"><input type="checkbox" id="fCats" data-path="features.categories" data-type="bool" /><label for="fCats">Categories</label></div>
+          <div class="check"><input type="checkbox" id="fCart" data-path="features.cart" data-type="bool" /><label for="fCart">Cart / Bag</label></div>
+          <div class="check"><input type="checkbox" id="fWish" data-path="features.wishlist" data-type="bool" /><label for="fWish">Wishlist</label></div>
+          <div class="check"><input type="checkbox" id="fStock" data-path="features.stockBadge" data-type="bool" /><label for="fStock">Stock badges</label></div>
+          <div class="check"><input type="checkbox" id="fRecent" data-path="features.recentlyViewed" data-type="bool" /><label for="fRecent">Recently viewed</label></div>
+        </div>
+      </div>
+
+      <div class="sticky-save">
+        <div class="inner">
+          <span class="msg" id="saveMsg"></span>
+          <button class="btn primary" type="submit" id="saveBtn">Save changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      const TOKEN_KEY = 'tt_setup_token';
+      let token = sessionStorage.getItem(TOKEN_KEY) || '';
+      let config = {};
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) => String(v == null ? '' : v);
+
+      function getPath(obj, path) {
+        return path.split('.').reduce((cur, key) => (cur && typeof cur === 'object' ? cur[key] : undefined), obj);
+      }
+      function setPath(obj, path, value) {
+        const parts = path.split('.');
+        let cur = obj;
+        for (let i = 0; i < parts.length - 1; i += 1) {
+          if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object' || Array.isArray(cur[parts[i]])) cur[parts[i]] = {};
+          cur = cur[parts[i]];
+        }
+        cur[parts[parts.length - 1]] = value;
+      }
+      function logout() {
+        token = '';
+        sessionStorage.removeItem(TOKEN_KEY);
+        $('appView').style.display = 'none';
+        $('loginView').style.display = '';
+      }
+      async function api(path, method = 'GET', body) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+        const r = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+        const data = await r.json().catch(() => ({}));
+        if (r.status === 401 || r.status === 403) { logout(); throw new Error(data.error || 'Session expired. Please sign in again.'); }
+        if (!r.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      }
+      function setMsg(id, text, type = '') {
+        const el = $(id);
+        el.textContent = text || '';
+        el.className = 'msg' + (type ? ' ' + type : '');
+      }
+
+      $('loginForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        setMsg('loginMsg', '');
+        try {
+          const r = await fetch('/api/auth', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role: 'setup', password: $('setupPassword').value })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || 'Login failed');
+          token = data.token;
+          sessionStorage.setItem(TOKEN_KEY, token);
+          $('loginView').style.display = 'none';
+          $('appView').style.display = '';
+          await loadConfig();
+        } catch (e) {
+          setMsg('loginMsg', e.message, 'err');
+        }
+      });
+      $('logoutBtn').addEventListener('click', logout);
+
+      function populate() {
+        document.querySelectorAll('[data-path]').forEach((el) => {
+          const value = getPath(config, el.dataset.path);
+          if (el.dataset.type === 'bool') {
+            el.checked = value === true;
+          } else if (el.dataset.json) {
+            el.value = JSON.stringify(value === undefined ? (el.dataset.json === 'object' ? {} : []) : value, null, 2);
+          } else if (el.dataset.type === 'number') {
+            el.value = value === undefined || value === null ? '' : value;
+          } else {
+            el.value = value === undefined || value === null ? '' : value;
+          }
+        });
+      }
+
+      async function loadConfig() {
+        setMsg('saveMsg', 'Loading…');
+        try {
+          config = await api('/api/config');
+          if (!config || typeof config !== 'object') config = {};
+          populate();
+          setMsg('saveMsg', '');
+        } catch (e) {
+          setMsg('saveMsg', e.message, 'err');
+        }
+      }
+      $('reloadBtn').addEventListener('click', loadConfig);
+
+      $('setupForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        setMsg('saveMsg', '');
+        const next = JSON.parse(JSON.stringify(config || {}));
+        try {
+          document.querySelectorAll('[data-path]').forEach((el) => {
+            const path = el.dataset.path;
+            if (el.dataset.json) {
+              let parsed;
+              try { parsed = JSON.parse(el.value || (el.dataset.json === 'object' ? '{}' : '[]')); }
+              catch (e) { throw new Error(`Invalid JSON in "${path}"`); }
+              if (el.dataset.json === 'object' && (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))) throw new Error(`"${path}" must be a JSON object`);
+              if (el.dataset.json === 'array' && !Array.isArray(parsed)) throw new Error(`"${path}" must be a JSON array`);
+              setPath(next, path, parsed);
+            } else if (el.dataset.type === 'bool') {
+              setPath(next, path, !!el.checked);
+            } else if (el.dataset.type === 'number') {
+              setPath(next, path, el.value === '' ? 0 : Number(el.value));
+            } else {
+              setPath(next, path, el.value);
+            }
+          });
+        } catch (e) {
+          setMsg('saveMsg', e.message, 'err');
+          return;
+        }
+        const btn = $('saveBtn');
+        btn.disabled = true;
+        setMsg('saveMsg', 'Saving…');
+        try {
+          const res = await api('/api/config', 'PUT', { config: next });
+          config = res.config || next;
+          populate();
+          setMsg('saveMsg', 'Settings saved. The storefront picks them up on reload.', 'ok');
+        } catch (e) {
+          setMsg('saveMsg', e.message, 'err');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      if (token) {
+        $('loginView').style.display = 'none';
+        $('appView').style.display = '';
+        loadConfig().catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Trendy tees</title>
+  <style>
+    :root {
+      --bg: #F6F4EE; --card: #FFFFFF; --line: rgba(34,37,31,.14); --ink: #22251F;
+      --muted: rgba(34,37,31,.62); --accent: #C24E17; --green: #2A5C3E; --red: #B83842;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+    header.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .brand { font-size: 21px; font-weight: 650; letter-spacing: -.04em; text-decoration: none; color: inherit; }
+    .brand span { color: var(--accent); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn.danger { color: var(--red); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .login { max-width: 420px; margin: 10vh auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+    .login h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.04em; }
+    .login p { margin: 0 0 20px; color: var(--muted); }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 5px; color: var(--muted); }
+    input[type=text], input[type=password], input[type=number], input[type=email], select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--ink); }
+    .field { margin-bottom: 14px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .tab { border: 0; background: transparent; padding: 10px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 13px; font-weight: 550; }
+    .tab.active { color: var(--ink); border-color: var(--ink); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.02em; }
+    .card p.sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .stat b { display: block; font-size: 23px; letter-spacing: -.03em; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+    td img.thumb { width: 46px; height: 46px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #faf9f6; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: #EEECE5; }
+    .pill.green { background: #E0F0E6; color: var(--green); }
+    .pill.red { background: #FBE5E7; color: var(--red); }
+    .pill.yellow { background: #FBF0D8; color: #805D12; }
+    .muted { color: var(--muted); }
+    .msg { min-height: 18px; font-size: 12px; margin-top: 10px; }
+    .msg.err { color: var(--red); }
+    .msg.ok { color: var(--green); }
+    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(20,20,16,.42); display: none; padding: 24px; overflow-y: auto; }
+    .modal-bg.open { display: block; }
+    .modal { max-width: 760px; margin: 20px auto; background: var(--card); border-radius: 16px; padding: 22px; box-shadow: 0 24px 80px rgba(0,0,0,.2); }
+    .modal h2 { margin: 0 0 16px; font-size: 20px; }
+    .img-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .img-preview .item { position: relative; width: 74px; height: 74px; border: 1px solid var(--line); border-radius: 8px; background: #faf9f6; padding: 4px; }
+    .img-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .img-preview .rm { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; cursor: pointer; font-size: 11px; line-height: 1; }
+    .upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .order-detail { font-size: 13px; line-height: 1.65; }
+    .order-detail pre { white-space: pre-wrap; word-break: break-word; background: #faf9f6; border: 1px solid var(--line); padding: 10px; border-radius: 8px; margin: 8px 0; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    .check-row input { width: auto; }
+    .empty { text-align: center; padding: 36px 10px; color: var(--muted); }
+    @media (max-width: 760px) { .grid2, .grid3, .stats { grid-template-columns: 1fr 1fr; } .stats { grid-template-columns: 1fr 1fr; } .table-scroll { overflow-x: auto; } table { min-width: 680px; } }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="wrap">
+    <div class="login">
+      <h1>Admin <span style="color:var(--accent)">login</span></h1>
+      <p>Manage products, orders and uploads. Password is configured with <code>ADMIN_PASSWORD</code>.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminPassword">Admin password</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Sign in</button>
+        <p class="msg err" id="loginMsg"></p>
+      </form>
+      <p style="margin:16px 0 0;font-size:12px"><a href="./setup.html" style="color:var(--muted)">Open site setup</a> · <a href="./index.html" style="color:var(--muted)">View store</a></p>
+    </div>
+  </div>
+
+  <div id="appView" class="wrap" style="display:none">
+    <header class="top">
+      <a class="brand" href="./index.html">Trendy <span>tees</span> <span style="font-size:12px;font-weight:500;color:var(--muted)">/ admin</span></a>
+      <div class="top-actions">
+        <a class="btn" href="./setup.html">Site setup</a>
+        <a class="btn" href="./index.html" target="_blank">View store ↗</a>
+        <button class="btn danger" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="products">Products</button>
+      <button class="tab" data-tab="orders">Orders</button>
+      <button class="tab" data-tab="status">Status</button>
+    </div>
+
+    <section class="panel active" id="panel-products">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2>Products</h2>
+            <p class="sub" style="margin-bottom:0">Changes save to <code>products.json</code> via the server API.</p>
+          </div>
+          <div class="top-actions">
+            <button class="btn" id="exportProductsBtn">Export JSON</button>
+            <button class="btn primary" id="addProductBtn">+ Add product</button>
+          </div>
+        </div>
+        <p class="msg" id="productsMsg"></p>
+      </div>
+      <div class="card table-scroll">
+        <table>
+          <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Featured</th><th></th></tr></thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-orders">
+      <div class="stats" id="orderStats"></div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2>Orders</h2>
+            <p class="sub" style="margin-bottom:0">Orders placed through checkout appear here.</p>
+          </div>
+          <div class="top-actions">
+            <select id="orderFilter" style="width:auto"><option value="all">All statuses</option><option value="new">New</option><option value="in_process">In process</option><option value="done">Done</option><option value="blocked">Blocked</option></select>
+            <button class="btn" id="refreshOrdersBtn">Refresh</button>
+            <button class="btn" id="exportOrdersBtn">Export JSON</button>
+          </div>
+        </div>
+        <p class="msg" id="ordersMsg"></p>
+      </div>
+      <div class="card table-scroll">
+        <table>
+          <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-status">
+      <div class="card">
+        <h2>Environment &amp; connection</h2>
+        <p class="sub">Secrets live only in Vercel environment variables and are never exposed by the API.</p>
+        <div id="statusBox"></div>
+        <button class="btn" id="refreshStatusBtn">Refresh status</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-bg" id="productModalBg">
+    <div class="modal">
+      <div class="row" style="margin-bottom:14px">
+        <h2 id="productModalTitle" style="margin:0">Add product</h2>
+        <button class="btn sm" id="closeProductModal" type="button">Close</button>
+      </div>
+      <form id="productForm">
+        <input type="hidden" id="pfIndex" />
+        <div class="grid2">
+          <div class="field"><label>Name</label><input id="pfName" type="text" required /></div>
+          <div class="field"><label>Category</label><input id="pfCategory" type="text" placeholder="tee, hoodie, accessories…" /></div>
+          <div class="field"><label>Price</label><input id="pfPrice" type="number" min="0" step="0.01" required /></div>
+          <div class="field"><label>Old price (compare at)</label><input id="pfOldPrice" type="number" min="0" step="0.01" /></div>
+          <div class="field"><label>Category label</label><input id="pfCategoryLabel" type="text" placeholder="Heavy cotton tee" /></div>
+          <div class="field"><label>Stock</label><select id="pfStock"><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option></select></div>
+          <div class="field"><label>Badge (optional)</label><input id="pfBadge" type="text" placeholder="New, Best seller…" /></div>
+          <div class="field"><label>Meta line</label><input id="pfMeta" type="text" placeholder="240 gsm · Boxy fit" /></div>
+          <div class="field"><label>Fabric</label><input id="pfFabric" type="text" /></div>
+          <div class="field"><label>Fit</label><input id="pfFit" type="text" /></div>
+          <div class="field"><label>Weight</label><input id="pfWeight" type="text" /></div>
+          <div class="field"><label>First word / second word (title)</label><div class="grid2"><input id="pfFirst" type="text" placeholder="Sunset" /><input id="pfSecond" type="text" placeholder="tee" /></div></div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="pfDesc" rows="3"></textarea></div>
+        <div class="field">
+          <label>Images</label>
+          <div class="img-preview" id="pfImages"></div>
+          <div class="upload-row">
+            <input type="file" id="pfFile" accept="image/*" />
+            <button class="btn sm" type="button" id="pfUploadBtn">Upload image</button>
+            <input type="text" id="pfImageUrl" placeholder="…or paste image URL" style="flex:1 1 220px" />
+            <button class="btn sm" type="button" id="pfAddUrlBtn">Add URL</button>
+          </div>
+          <p class="msg" id="pfUploadMsg"></p>
+        </div>
+        <div class="check-row"><input type="checkbox" id="pfFeatured" /><label for="pfFeatured" style="margin:0">Featured on storefront</label></div>
+        <div class="grid3">
+          <div class="field"><label>Stage</label><input id="pfStage" type="text" placeholder="#FFD4B0" /></div>
+          <div class="field"><label>Ink</label><input id="pfInk" type="text" placeholder="#1C1008" /></div>
+          <div class="field"><label>Accent</label><input id="pfAccent" type="text" placeholder="#C24E17" /></div>
+        </div>
+        <p class="msg" id="productFormMsg"></p>
+        <div class="row" style="justify-content:flex-end">
+          <button type="button" class="btn" id="cancelProductBtn">Cancel</button>
+          <button type="submit" class="btn primary" id="saveProductBtn">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="orderModalBg">
+    <div class="modal">
+      <div class="row" style="margin-bottom:14px">
+        <h2 style="margin:0" id="orderModalTitle">Order</h2>
+        <button class="btn sm" id="closeOrderModal" type="button">Close</button>
+      </div>
+      <div class="order-detail" id="orderDetail"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const TOKEN_KEY = 'tt_admin_token';
+      let token = sessionStorage.getItem(TOKEN_KEY) || '';
+      let products = [];
+      let orders = [];
+      let editingImages = [];
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      const api = async (path, method = 'GET', body) => {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const r = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+        const data = await r.json().catch(() => ({}));
+        if (r.status === 401 || r.status === 403) {
+          logout();
+          throw new Error(data.error || 'Session expired. Please sign in again.');
+        }
+        if (!r.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      };
+      const setMsg = (id, text, type = '') => {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = text || '';
+        el.className = 'msg' + (type ? ' ' + type : '');
+      };
+      const fmtMoney = (n) => {
+        const num = Number(n) || 0;
+        return '$' + num.toLocaleString(undefined, { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
+      };
+      const fmtDate = (s) => {
+        const d = new Date(s);
+        return Number.isFinite(d.getTime()) ? d.toLocaleString() : '';
+      };
+
+      function logout() {
+        token = '';
+        sessionStorage.removeItem(TOKEN_KEY);
+        $('appView').style.display = 'none';
+        $('loginView').style.display = '';
+      }
+
+      $('loginForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        setMsg('loginMsg', '');
+        try {
+          const r = await fetch('/api/auth', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role: 'admin', password: $('adminPassword').value })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || 'Login failed');
+          token = data.token;
+          sessionStorage.setItem(TOKEN_KEY, token);
+          $('loginView').style.display = 'none';
+          $('appView').style.display = '';
+          await startApp();
+        } catch (e) {
+          setMsg('loginMsg', e.message, 'err');
+        }
+      });
+      $('logoutBtn').addEventListener('click', logout);
+
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+          document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.tab));
+          if (tab.dataset.tab === 'orders') loadOrders();
+          if (tab.dataset.tab === 'status') loadStatus();
+        });
+      });
+
+      async function startApp() {
+        await Promise.all([loadProducts(), loadOrders(), loadStatus()]);
+      }
+
+      async function loadProducts() {
+        try {
+          setMsg('productsMsg', 'Loading…');
+          products = await api('/api/products');
+          if (!Array.isArray(products)) products = [];
+          renderProducts();
+          setMsg('productsMsg', '');
+        } catch (e) {
+          setMsg('productsMsg', e.message, 'err');
+        }
+      }
+
+      function renderProducts() {
+        const body = $('productsBody');
+        if (!products.length) {
+          body.innerHTML = '<tr><td colspan="7" class="empty">No products yet. Add your first product.</td></tr>';
+          return;
+        }
+        body.innerHTML = products.map((p, idx) => {
+          const img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
+          return `<tr>
+            <td>${img ? `<img class="thumb" src="${esc(img)}" alt="" />` : '—'}</td>
+            <td><strong>${esc(p.name || p.label || '')}</strong><br><span class="muted" style="font-size:12px">${esc(p.meta || p.categoryLabel || '')}</span></td>
+            <td>${esc(p.category || '—')}</td>
+            <td>${fmtMoney(p.price)}${p.oldPrice ? `<br><span class="muted" style="font-size:12px;text-decoration:line-through">${fmtMoney(p.oldPrice)}</span>` : ''}</td>
+            <td>${p.stock === 'out_of_stock' ? '<span class="pill red">Out</span>' : '<span class="pill green">In stock</span>'}</td>
+            <td>${p.featured ? 'Yes' : '—'}</td>
+            <td><div class="top-actions" style="justify-content:flex-end"><button class="btn sm" data-edit="${idx}">Edit</button><button class="btn sm danger" data-del="${idx}">Delete</button></div></td>
+          </tr>`;
+        }).join('');
+        body.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openProductModal(parseInt(btn.dataset.edit, 10))));
+        body.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => deleteProduct(parseInt(btn.dataset.del, 10))));
+      }
+
+      async function deleteProduct(idx) {
+        const p = products[idx];
+        if (!p) return;
+        if (!confirm(`Delete "${p.name || p.label}"?`)) return;
+        const next = products.slice();
+        next.splice(idx, 1);
+        try {
+          setMsg('productsMsg', 'Saving…');
+          const res = await api('/api/products', 'PUT', { products: next });
+          products = res.products || next;
+          renderProducts();
+          setMsg('productsMsg', 'Product deleted.', 'ok');
+        } catch (e) {
+          setMsg('productsMsg', e.message, 'err');
+        }
+      }
+
+      function openProductModal(idx) {
+        const p = idx >= 0 ? (products[idx] || {}) : {};
+        $('productModalTitle').textContent = idx >= 0 ? 'Edit product' : 'Add product';
+        $('pfIndex').value = String(idx);
+        $('pfName').value = p.name || p.label || '';
+        $('pfCategory').value = p.category || '';
+        $('pfPrice').value = p.price != null ? p.price : '';
+        $('pfOldPrice').value = p.oldPrice || '';
+        $('pfCategoryLabel').value = p.categoryLabel || '';
+        $('pfStock').value = p.stock || 'in_stock';
+        $('pfBadge').value = p.badge || '';
+        $('pfMeta').value = p.meta || '';
+        $('pfFabric').value = p.fabric || '';
+        $('pfFit').value = p.fit || '';
+        $('pfWeight').value = p.weight || '';
+        $('pfFirst').value = p.firstWord || '';
+        $('pfSecond').value = p.secondWord || '';
+        $('pfDesc').value = p.desc || p.description || '';
+        $('pfFeatured').checked = !!p.featured;
+        $('pfStage').value = p.stage || '';
+        $('pfInk').value = p.ink || '';
+        $('pfAccent').value = p.accent || '';
+        editingImages = Array.isArray(p.images) && p.images.length ? p.images.slice() : (p.image ? [p.image] : []);
+        renderImagePreview();
+        setMsg('productFormMsg', '');
+        setMsg('pfUploadMsg', '');
+        $('pfFile').value = '';
+        $('pfImageUrl').value = '';
+        $('productModalBg').classList.add('open');
+      }
+
+      function closeProductModal() {
+        $('productModalBg').classList.remove('open');
+      }
+      $('addProductBtn').addEventListener('click', () => openProductModal(-1));
+      $('closeProductModal').addEventListener('click', closeProductModal);
+      $('cancelProductBtn').addEventListener('click', closeProductModal);
+      $('productModalBg').addEventListener('click', (ev) => { if (ev.target === $('productModalBg')) closeProductModal(); });
+
+      function renderImagePreview() {
+        const box = $('pfImages');
+        box.innerHTML = editingImages.map((src, i) => `<div class="item"><img src="${esc(src)}" alt="" /><button class="rm" type="button" data-rm-img="${i}" aria-label="Remove image">×</button></div>`).join('');
+        box.querySelectorAll('[data-rm-img]').forEach(btn => btn.addEventListener('click', () => {
+          editingImages.splice(parseInt(btn.dataset.rmImg, 10), 1);
+          renderImagePreview();
+        }));
+      }
+
+      function compressImage(file, maxSide = 1500, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+            };
+            img.onerror = () => reject(new Error('Could not read that image'));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      $('pfUploadBtn').addEventListener('click', async () => {
+        const file = $('pfFile').files[0];
+        if (!file) { setMsg('pfUploadMsg', 'Choose an image file first.', 'err'); return; }
+        if (file.size > 8 * 1024 * 1024) { setMsg('pfUploadMsg', 'Image must be under 8 MB.', 'err'); return; }
+        const btn = $('pfUploadBtn');
+        btn.disabled = true;
+        setMsg('pfUploadMsg', 'Compressing and uploading…');
+        try {
+          const base64 = await compressImage(file);
+          const data = await api('/api/upload', 'POST', { image: base64, name: file.name });
+          editingImages.push(data.url);
+          renderImagePreview();
+          setMsg('pfUploadMsg', 'Image uploaded.', 'ok');
+        } catch (e) {
+          setMsg('pfUploadMsg', e.message, 'err');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('pfAddUrlBtn').addEventListener('click', () => {
+        const url = $('pfImageUrl').value.trim();
+        if (!url) return;
+        editingImages.push(url);
+        $('pfImageUrl').value = '';
+        renderImagePreview();
+      });
+
+      $('productForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const idx = parseInt($('pfIndex').value, 10);
+        const existing = idx >= 0 ? (products[idx] || {}) : {};
+        const name = $('pfName').value.trim();
+        const price = Number($('pfPrice').value);
+        if (!name) { setMsg('productFormMsg', 'Name is required.', 'err'); return; }
+        if (!Number.isFinite(price) || price < 0) { setMsg('productFormMsg', 'Enter a valid price.', 'err'); return; }
+        const oldPriceVal = Number($('pfOldPrice').value);
+        const oldPrice = $('pfOldPrice').value && Number.isFinite(oldPriceVal) ? oldPriceVal : null;
+        const images = editingImages.slice();
+        const item = {
+          ...existing,
+          id: existing.id || ('p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+          name,
+          label: name,
+          firstWord: $('pfFirst').value.trim() || name.split(/\s+/)[0] || name,
+          secondWord: $('pfSecond').value.trim() || name.split(/\s+/).slice(1).join(' '),
+          category: $('pfCategory').value.trim(),
+          categoryLabel: $('pfCategoryLabel').value.trim(),
+          price,
+          oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
+          stock: $('pfStock').value,
+          badge: $('pfBadge').value.trim(),
+          meta: $('pfMeta').value.trim(),
+          fabric: $('pfFabric').value.trim(),
+          fit: $('pfFit').value.trim(),
+          weight: $('pfWeight').value.trim(),
+          desc: $('pfDesc').value.trim(),
+          featured: $('pfFeatured').checked,
+          images,
+          image: images[0] || '',
+          stage: $('pfStage').value.trim(),
+          ink: $('pfInk').value.trim(),
+          accent: $('pfAccent').value.trim()
+        };
+        const next = products.slice();
+        if (idx >= 0) next[idx] = item; else next.push(item);
+        const btn = $('saveProductBtn');
+        btn.disabled = true;
+        setMsg('productFormMsg', 'Saving…');
+        try {
+          const res = await api('/api/products', 'PUT', { products: next });
+          products = res.products || next;
+          renderProducts();
+          closeProductModal();
+          setMsg('productsMsg', 'Product saved.', 'ok');
+        } catch (e) {
+          setMsg('productFormMsg', e.message, 'err');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('exportProductsBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'products.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      async function loadOrders() {
+        try {
+          setMsg('ordersMsg', 'Loading…');
+          orders = await api('/api/orders');
+          if (!Array.isArray(orders)) orders = [];
+          renderOrders();
+          setMsg('ordersMsg', '');
+        } catch (e) {
+          setMsg('ordersMsg', e.message, 'err');
+        }
+      }
+
+      function renderOrders() {
+        const filter = $('orderFilter').value;
+        const list = filter === 'all' ? orders : orders.filter(o => (o.status || 'new') === filter);
+        const totalRevenue = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const newCount = orders.filter(o => (o.status || 'new') === 'new').length;
+        const paidCount = orders.filter(o => o.paymentStatus === 'paid' || o.paymentStatus === 'cod').length;
+        $('orderStats').innerHTML = `
+          <div class="stat"><b>${orders.length}</b><span>Total orders</span></div>
+          <div class="stat"><b>${newCount}</b><span>New orders</span></div>
+          <div class="stat"><b>${fmtMoney(totalRevenue)}</b><span>Total value</span></div>
+          <div class="stat"><b>${paidCount}</b><span>Paid / COD</span></div>
+        `;
+        const body = $('ordersBody');
+        if (!list.length) {
+          body.innerHTML = '<tr><td colspan="7" class="empty">No orders found.</td></tr>';
+          return;
+        }
+        const statusOpts = ['new', 'in_process', 'done', 'blocked'];
+        const payOpts = ['pending', 'cod', 'paid', 'refunded', 'failed'];
+        body.innerHTML = list.map((o) => {
+          const realIdx = orders.indexOf(o);
+          const c = o.customer || {};
+          return `<tr>
+            <td><strong>${esc(o.id)}</strong><br><span class="muted" style="font-size:12px">${(o.items || []).length} item(s)</span></td>
+            <td>${esc(fmtDate(o.createdAt))}</td>
+            <td>${esc(c.name || '')}<br><span class="muted" style="font-size:12px">${esc(c.phone || c.email || '')}</span></td>
+            <td>${esc((o.currencySymbol || '$') + (Number(o.total) || 0).toLocaleString(undefined, { minimumFractionDigits: (Number(o.total) || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 }))}</td>
+            <td><select data-pay="${realIdx}" style="padding:5px 7px;font-size:12px">${payOpts.map(p => `<option value="${p}" ${(o.paymentStatus || 'pending') === p ? 'selected' : ''}>${p}</option>`).join('')}</select><br><span class="muted" style="font-size:11px">${esc(o.paymentMethod || '')}</span></td>
+            <td><select data-status="${realIdx}" style="padding:5px 7px;font-size:12px">${statusOpts.map(st => `<option value="${st}" ${(o.status || 'new') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></td>
+            <td><button class="btn sm" data-view-order="${realIdx}">View</button></td>
+          </tr>`;
+        }).join('');
+        body.querySelectorAll('[data-status]').forEach(sel => sel.addEventListener('change', async () => {
+          try {
+            await api('/api/orders', 'PUT', { id: orders[parseInt(sel.dataset.status, 10)].id, status: sel.value });
+            await loadOrders();
+          } catch (e) { setMsg('ordersMsg', e.message, 'err'); }
+        }));
+        body.querySelectorAll('[data-pay]').forEach(sel => sel.addEventListener('change', async () => {
+          try {
+            await api('/api/orders', 'PUT', { id: orders[parseInt(sel.dataset.pay, 10)].id, paymentStatus: sel.value });
+            await loadOrders();
+          } catch (e) { setMsg('ordersMsg', e.message, 'err'); }
+        }));
+        body.querySelectorAll('[data-view-order]').forEach(btn => btn.addEventListener('click', () => viewOrder(orders[parseInt(btn.dataset.viewOrder, 10)])));
+      }
+
+      function viewOrder(o) {
+        if (!o) return;
+        const c = o.customer || {};
+        $('orderModalTitle').textContent = 'Order ' + o.id;
+        $('orderDetail').innerHTML = `
+          <p><strong>Status:</strong> ${esc(o.status || 'new')} · <strong>Payment:</strong> ${esc(o.paymentMethod || '')} / ${esc(o.paymentStatus || '')}</p>
+          <p><strong>Placed:</strong> ${esc(fmtDate(o.createdAt))}</p>
+          <h3 style="margin:14px 0 4px;font-size:14px">Customer</h3>
+          <pre>${esc(JSON.stringify(c, null, 2))}</pre>
+          <h3 style="margin:14px 0 4px;font-size:14px">Items</h3>
+          <pre>${esc(JSON.stringify(o.items || [], null, 2))}</pre>
+          <h3 style="margin:14px 0 4px;font-size:14px">Totals</h3>
+          <pre>${esc(JSON.stringify({ subtotal: o.subtotal, discount: o.discount, couponCode: o.couponCode, shipping: o.shipping, tax: o.tax, total: o.total, currency: o.currency }, null, 2))}</pre>
+        `;
+        $('orderModalBg').classList.add('open');
+      }
+      $('closeOrderModal').addEventListener('click', () => $('orderModalBg').classList.remove('open'));
+      $('orderModalBg').addEventListener('click', (ev) => { if (ev.target === $('orderModalBg')) $('orderModalBg').classList.remove('open'); });
+      $('orderFilter').addEventListener('change', renderOrders);
+      $('refreshOrdersBtn').addEventListener('click', loadOrders);
+      $('exportOrdersBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'orders.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      async function loadStatus() {
+        try {
+          const st = await api('/api/status');
+          const cfg = st.configured || {};
+          const rows = [
+            ['Storage mode', st.mode],
+            ['Hosted on Vercel', st.vercel ? 'Yes' : 'No'],
+            ['GitHub token', cfg.githubToken ? 'Configured' : 'Missing'],
+            ['GitHub repo', (st.repo && st.repo.repo) || cfg.githubRepo ? 'Configured' : 'Missing'],
+            ['ImgBB key', cfg.imgbb ? 'Configured' : 'Missing'],
+            ['Admin password', cfg.adminPassword ? 'Configured' : 'Missing'],
+            ['Setup password', cfg.setupPassword ? 'Configured' : 'Missing'],
+            ['Stripe secret key', cfg.stripe ? 'Configured' : 'Optional / not set']
+          ];
+          $('statusBox').innerHTML = rows.map(([label, val]) => `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(label)}</span><span class="pill">${esc(val)}</span></div>`).join('');
+        } catch (e) {
+          $('statusBox').innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+        }
+      }
+      $('refreshStatusBtn').addEventListener('click', loadStatus);
+
+      if (token) {
+        $('loginView').style.display = 'none';
+        $('appView').style.display = '';
+        startApp().catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
