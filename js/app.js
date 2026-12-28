@@ -8,6 +8,10 @@ window.SK = window.SK || {};
 SK.config = {};
 SK.products = [];
 
+SK.escapeHtml = function (value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+};
+
 SK.loadConfig = async function () {
   try {
     let r = await fetch('/api/config?ts=' + Date.now());
@@ -28,36 +32,52 @@ SK.loadConfig = async function () {
 SK.applyDesign = function () {
   const d = SK.config.design || {};
   const theme = d.theme || 'dark';
+  const night = theme === 'night';
   const dark = theme !== 'light';
   const r = document.documentElement;
   r.setAttribute('data-theme', theme);
-  r.style.setProperty('--primary', d.primaryColor || '#6366f1');
-  r.style.setProperty('--accent', d.accentColor || '#f59e0b');
+  r.style.setProperty('--primary', d.primaryColor || (night ? '#f6f2ee' : '#6366f1'));
+  r.style.setProperty('--accent', d.accentColor || (night ? '#f6f2ee' : '#f59e0b'));
   r.style.setProperty('--success', d.successColor || '#22c55e');
   r.style.setProperty('--danger', d.dangerColor || '#ef4444');
-  const bg = d.bgColor || (dark ? '#0a0a0f' : '#f4f4f8');
-  const bg2 = d.cardColor || (dark ? '#12121a' : '#ffffff');
-  const bg3 = dark ? '#1a1a26' : '#eeeef4';
+  r.style.setProperty('--on-primary', night ? '#121014' : '#ffffff');
+  const bg = d.bgColor || (night ? '#121014' : dark ? '#0a0a0f' : '#f4f4f8');
+  const bg2 = d.cardColor || (night ? '#1e1b22' : dark ? '#12121a' : '#ffffff');
+  const bg3 = d.tintColor || (night ? '#2a2630' : dark ? '#1a1a26' : '#eeeef4');
   r.style.setProperty('--bg', bg);
   r.style.setProperty('--bg2', bg2);
   r.style.setProperty('--bg3', bg3);
-  r.style.setProperty('--border', dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)');
-  r.style.setProperty('--text', dark ? '#f0f0f8' : '#111118');
-  r.style.setProperty('--text2', dark ? '#8888aa' : '#555570');
-  r.style.setProperty('--text3', dark ? '#555570' : '#aaaacc');
+  r.style.setProperty('--border', night ? '#38333f' : dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)');
+  r.style.setProperty('--text', night ? '#f6f2ee' : dark ? '#f0f0f8' : '#111118');
+  r.style.setProperty('--text2', night ? 'rgba(246,242,238,.64)' : dark ? '#8888aa' : '#555570');
+  r.style.setProperty('--text3', night ? 'rgba(246,242,238,.42)' : dark ? '#555570' : '#aaaacc');
   const rad = parseInt(d.borderRadius) || 16;
-  r.style.setProperty('--radius-sm', Math.max(4, rad - 6) + 'px');
-  r.style.setProperty('--radius-md', rad + 'px');
-  r.style.setProperty('--radius-lg', (rad + 6) + 'px');
-  r.style.setProperty('--radius-full', d.buttonStyle === 'sharp' ? '8px' : d.buttonStyle === 'rounded' ? '12px' : '50px');
-  r.style.setProperty('--font-head', `'${d.headingFont || 'Syne'}', sans-serif`);
-  r.style.setProperty('--font-body', `'${d.bodyFont || 'DM Sans'}', sans-serif`);
-  // Update Google Fonts link
-  const hf = d.headingFont || 'Syne';
+  if (d.buttonStyle === 'sharp') {
+    const sharp = Math.max(2, rad) + 'px';
+    r.style.setProperty('--radius-sm', sharp);
+    r.style.setProperty('--radius-md', sharp);
+    r.style.setProperty('--radius-lg', sharp);
+    r.style.setProperty('--radius-full', sharp);
+  } else {
+    r.style.setProperty('--radius-sm', Math.max(4, rad - 6) + 'px');
+    r.style.setProperty('--radius-md', rad + 'px');
+    r.style.setProperty('--radius-lg', (rad + 6) + 'px');
+    r.style.setProperty('--radius-full', d.buttonStyle === 'rounded' ? '12px' : '50px');
+  }
+  const hf = d.headingFont || (night ? 'Anton' : 'Syne');
   const bf = d.bodyFont || 'DM Sans';
+  r.style.setProperty('--font-head', `'${hf}', sans-serif`);
+  r.style.setProperty('--font-body', `'${bf}', sans-serif`);
+  // Update Google Fonts link
   if (hf !== 'Syne' || bf !== 'DM Sans') {
     const existing = document.getElementById('gfonts');
-    if (existing) existing.href = `https://fonts.googleapis.com/css2?family=${hf.replace(/ /g,'+')}:wght@400;600;700;800&family=${bf.replace(/ /g,'+')}:wght@300;400;500;600&display=swap`;
+    if (existing) {
+      const headQuery = /^anton$/i.test(hf)
+        ? 'family=Anton'
+        : `family=${encodeURIComponent(hf).replace(/%20/g, '+')}:wght@400;600;700;800`;
+      const bodyQuery = `family=${encodeURIComponent(bf).replace(/%20/g, '+')}:wght@300;400;500;600`;
+      existing.href = `https://fonts.googleapis.com/css2?${headQuery}&${bodyQuery}&display=swap`;
+    }
   }
   // Apply announcement bar
   const ann = SK.config.announcement || {};
@@ -89,9 +109,9 @@ SK._applyLogo = function () {
   if (!el) return;
   const s = SK.config.store || {};
   if (s.logo) {
-    el.innerHTML = `<img src="${s.logo}" alt="${s.name}" style="height:32px;border-radius:6px;vertical-align:middle;margin-right:8px"><span data-store-name>${s.name || 'My Store'}</span>`;
+    el.innerHTML = `<img src="${SK.escapeHtml(s.logo)}" alt="${SK.escapeHtml(s.name || 'My Store')}" style="height:32px;border-radius:4px;vertical-align:middle;margin-right:8px"><span data-store-name>${SK.escapeHtml(s.name || 'My Store')}</span>`;
   } else {
-    el.innerHTML = `<span data-store-name>${s.name || 'My Store'}</span>`;
+    el.innerHTML = `<span data-store-name>${SK.escapeHtml(s.name || 'My Store')}</span>`;
   }
 };
 
@@ -120,31 +140,64 @@ SK.getProductImages = function (p) {
 };
 
 // ── CART ────────────────────────────────────────────────────
-SK.getCart = function () { try { return JSON.parse(localStorage.getItem('sk_cart') || '[]'); } catch { return []; } };
-SK.saveCart = function (cart) { localStorage.setItem('sk_cart', JSON.stringify(cart)); SK._updateCartBadge(); };
+SK.getCart = function () {
+  try {
+    const rawBag = localStorage.getItem('tt_bag');
+    const legacyBag = rawBag === null ? localStorage.getItem('sk_cart') : null;
+    const raw = JSON.parse((rawBag !== null ? rawBag : legacyBag) || '[]');
+    if (!Array.isArray(raw)) return [];
+    const cart = raw.filter(x => x && (x.label || x.name) && Number(x.price) >= 0).map(x => ({
+      ...x,
+      id: String(x.id || ''),
+      label: String(x.label || x.name || ''),
+      name: String(x.name || x.label || ''),
+      spec: String(x.spec || 'Standard'),
+      image: String(x.image || ''),
+      price: Number(x.price) || 0,
+      qty: Math.max(1, Math.min(99, Math.floor(Number(x.qty) || 1)))
+    }));
+    if (legacyBag !== null && cart.length) {
+      localStorage.setItem('tt_bag', JSON.stringify(cart));
+      localStorage.removeItem('sk_cart');
+    }
+    return cart;
+  } catch { return []; }
+};
+SK.saveCart = function (cart) {
+  try { localStorage.setItem('tt_bag', JSON.stringify(Array.isArray(cart) ? cart : [])); } catch {}
+  SK._updateCartBadge();
+};
 
 SK.addToCart = function (product, qty = 1) {
   const cart = SK.getCart();
-  const existing = cart.find(x => x.id === product.id);
-  if (existing) existing.qty += qty;
-  else cart.push({ id: product.id, name: product.name, price: product.price, image: SK.getProductImages(product)[0], qty });
+  const existing = cart.find(x => x.id === String(product.id));
+  if (existing) existing.qty = Math.min(99, existing.qty + qty);
+  else cart.push({
+    id: String(product.id),
+    label: product.label || product.name || '',
+    name: product.name || product.label || '',
+    spec: 'Standard',
+    price: Number(product.price) || 0,
+    image: SK.getProductImages(product)[0],
+    qty: Math.max(1, Math.min(99, Math.floor(Number(qty) || 1)))
+  });
   SK.saveCart(cart);
-  SK.toast(`${product.name} added to cart`, 'success');
+  SK.toast(`${product.name || product.label} added to cart`, 'success');
 };
 
 SK.removeFromCart = function (id) {
-  SK.saveCart(SK.getCart().filter(x => x.id !== id));
+  SK.saveCart(SK.getCart().filter(x => x.id !== String(id)));
 };
 
 SK.changeQty = function (id, delta) {
   const cart = SK.getCart();
-  const item = cart.find(x => x.id === id);
+  const item = cart.find(x => x.id === String(id));
   if (!item) return;
-  item.qty = Math.max(0, item.qty + delta);
+  item.qty = Math.min(99, Math.max(0, item.qty + delta));
   SK.saveCart(cart.filter(x => x.qty > 0));
 };
 
-SK.clearCart = function () { localStorage.removeItem('sk_cart'); SK._updateCartBadge(); };
+SK.clearCart = function () { try { localStorage.removeItem('tt_bag'); } catch {} SK._updateCartBadge(); };
 
 SK.cartTotal = function () {
   return SK.getCart().reduce((s, i) => s + i.price * i.qty, 0);
@@ -236,7 +289,7 @@ SK.contactUrl = function (channel, message) {
 SK.buildOrderMessage = function () {
   const cart = SK.getCart();
   const base = SK.config.contact?.orderMessage || 'Hi! I want to place an order.';
-  const lines = cart.map(i => `• ${i.name} x${i.qty} = ${SK.price(i.price * i.qty)}`).join('\n');
+  const lines = cart.map(i => `• ${i.label || i.name} x${i.qty} = ${SK.price(i.price * i.qty)}`).join('\n');
   const total = SK.cartTotal();
   const orderId = SK._getOrderId();
   return `${base}\n\n*Order #${orderId}*\n${lines}\n\n*Total: ${SK.price(total)}*\n*Payment: Cash on Delivery*`;
@@ -280,11 +333,17 @@ SK.renderNav = function (activePage = 'home') {
   if (!nav) return;
   const f = SK.config.features || {};
   const cartCount = SK.cartCount();
+  const storeName = SK.config.store?.name || 'My Store';
   nav.innerHTML = `
-    <a href="./index.html" class="nav-logo" id="navLogoWrap" data-store-name>${SK.config.store?.name || 'My Store'}</a>
+    <a href="./index.html#home" class="nav-logo" id="navLogoWrap" aria-label="${SK.escapeHtml(storeName)} — home">${SK.escapeHtml(storeName)}</a>
+    <div class="nav-links" aria-label="Primary">
+      <a href="./index.html#home">Home</a>
+      <a href="./index.html#products">Shop</a>
+      <a href="./about.html">About</a>
+    </div>
     <div class="nav-right">
-      ${f.search ? `<div class="search-wrap"><svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" id="navSearch" placeholder="Search…" autocomplete="off" /></div>` : ''}
-      ${f.cart !== false ? `<a href="./index.html#bag" class="cart-btn" title="Cart"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span data-cart-count style="display:${cartCount>0?'flex':'none'}">${cartCount}</span></a>` : ''}
+      ${f.search ? `<div class="search-wrap"><svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" id="navSearch" placeholder="Search…" autocomplete="off" aria-label="Search products" /></div>` : ''}
+      ${f.cart !== false ? `<a href="./index.html#bag" class="cart-btn" title="Bag" aria-label="Open bag"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span data-cart-count style="display:${cartCount>0?'flex':'none'}">${cartCount}</span></a>` : ''}
     </div>
   `;
   SK._applyLogo();
@@ -326,66 +385,73 @@ SK.injectBaseCSS = function () {
   s.textContent = `
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --primary: #6366f1; --accent: #f59e0b; --success: #22c55e; --danger: #ef4444;
-      --bg: #0a0a0f; --bg2: #12121a; --bg3: #1a1a26;
-      --border: rgba(255,255,255,0.07);
-      --text: #f0f0f8; --text2: #8888aa; --text3: #555570;
-      --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px; --radius-full: 50px;
-      --font-head: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif;
+      --primary: #f6f2ee; --accent: #f6f2ee; --success: #9bd0ad; --danger: #f39aa1;
+      --on-primary: #121014;
+      --bg: #121014; --bg2: #1e1b22; --bg3: #2a2630;
+      --border: #38333f;
+      --text: #f6f2ee; --text2: rgba(246,242,238,.64); --text3: rgba(246,242,238,.42);
+      --radius-sm: 4px; --radius-md: 4px; --radius-lg: 4px; --radius-full: 4px;
+      --font-head: 'Anton', Impact, 'Arial Narrow', sans-serif; --font-body: 'DM Sans', sans-serif;
     }
-    [data-theme="light"] { --bg:#f4f4f8; --bg2:#ffffff; --bg3:#eeeef4; --border:rgba(0,0,0,0.08); --text:#111118; --text2:#555570; --text3:#aaaacc; }
+    [data-theme="light"] { --bg:#f4f4f8; --bg2:#ffffff; --bg3:#eeeef4; --border:rgba(0,0,0,0.08); --text:#111118; --text2:#555570; --text3:#aaaacc; --on-primary:#ffffff; }
     html { scroll-behavior: smooth; }
     body.sk-default { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height:100vh; overflow-x:hidden; }
     #announcementBar { display:none; padding:8px 20px; text-align:center; font-size:13px; font-weight:600; }
     nav#mainNav {
       position:sticky; top:0; z-index:200;
-      background:rgba(10,10,15,.88); backdrop-filter:blur(24px);
+      background:rgba(18,16,20,.94); backdrop-filter:blur(24px);
       border-bottom:1px solid var(--border);
-      height:60px; padding:0 24px;
+      height:64px; padding:0 24px;
       display:flex; align-items:center; justify-content:space-between; gap:16px;
     }
     [data-theme="light"] nav#mainNav { background:rgba(244,244,248,.9); }
     .nav-logo {
-      font-family:var(--font-head); font-weight:800; font-size:1.3rem;
-      color:var(--primary); text-decoration:none; letter-spacing:-0.5px;
+      font-family:var(--font-head); font-weight:400; font-size:1.35rem;
+      color:var(--text); text-decoration:none; letter-spacing:.04em; text-transform:uppercase;
       display:flex; align-items:center; gap:8px; white-space:nowrap;
     }
-    .nav-logo img { height:30px; border-radius:6px; }
+    .nav-logo img { height:30px; border-radius:4px; }
+    .nav-links { display:flex; align-items:center; gap:22px; }
+    .nav-links a {
+      color:var(--text2); text-decoration:none; font-size:13px; font-weight:500;
+      padding:8px 0; border-bottom:1px solid transparent; transition:color .18s, border-color .18s;
+    }
+    .nav-links a:hover { color:var(--text); border-color:var(--text); }
     .nav-right { display:flex; align-items:center; gap:10px; }
     .search-wrap { position:relative; display:flex; align-items:center; }
     .search-wrap input {
-      background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-full);
+      background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-full);
       padding:8px 16px 8px 36px; color:var(--text); font-family:var(--font-body); font-size:13px;
       width:180px; outline:none; transition:border-color .2s,width .3s;
     }
-    .search-wrap input:focus { border-color:var(--primary); width:230px; }
+    .search-wrap input:focus { border-color:var(--text); width:230px; }
     .search-wrap input::placeholder { color:var(--text3); }
     .search-icon { position:absolute; left:11px; color:var(--text3); pointer-events:none; }
     .cart-btn {
-      position:relative; background:var(--bg3); border:1px solid var(--border);
-      border-radius:50%; width:42px; height:42px;
+      position:relative; background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--radius-full); width:42px; height:42px;
       display:flex; align-items:center; justify-content:center;
       text-decoration:none; color:var(--text);
-      transition:background .2s, border-color .2s;
+      transition:background .2s, border-color .2s, color .2s;
     }
-    .cart-btn:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .cart-btn:hover { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
     .sk-default [data-cart-count] {
       position:absolute; top:-4px; right:-4px;
-      background:var(--accent); color:#000; font-size:10px; font-weight:700;
-      width:18px; height:18px; border-radius:50%;
+      background:var(--primary); color:var(--on-primary); font-size:10px; font-weight:700;
+      width:18px; height:18px; border-radius:4px;
       display:flex; align-items:center; justify-content:center;
     }
-    .btn { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-head); font-weight:700; border:none; cursor:pointer; transition:transform .15s, opacity .2s, box-shadow .2s; text-decoration:none; }
-    .btn-primary { background:var(--primary); color:#fff; border-radius:var(--radius-full); padding:13px 28px; font-size:15px; box-shadow:0 4px 20px color-mix(in srgb,var(--primary) 40%,transparent); }
-    .btn-primary:hover { opacity:.88; transform:translateY(-1px); box-shadow:0 6px 28px color-mix(in srgb,var(--primary) 50%,transparent); }
-    .btn-ghost { background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:var(--radius-full); padding:11px 22px; font-size:14px; }
-    .btn-ghost:hover { border-color:var(--primary); color:var(--primary); }
+    .btn { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-body); font-weight:600; border:none; cursor:pointer; transition:transform .15s, opacity .2s, box-shadow .2s; text-decoration:none; }
+    .btn-primary { background:var(--primary); color:var(--on-primary); border-radius:var(--radius-full); padding:13px 28px; font-size:14px; box-shadow:none; }
+    .btn-primary:hover { opacity:.88; transform:translateY(-1px); box-shadow:none; }
+    .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); border-radius:var(--radius-full); padding:11px 22px; font-size:14px; }
+    .btn-ghost:hover { border-color:var(--primary); color:var(--text); }
     .section { padding:48px 24px; max-width:1280px; margin:0 auto; }
     .section-label { font-family:var(--font-head); font-size:.7rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--primary); margin-bottom:8px; }
     .section-title { font-family:var(--font-head); font-size:clamp(1.4rem,3vw,2rem); font-weight:800; letter-spacing:-.5px; margin-bottom:24px; }
     .cat-pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
     .cat-pill { padding:7px 16px; border-radius:var(--radius-full); background:var(--bg3); border:1px solid var(--border); color:var(--text2); font-size:13px; font-weight:500; cursor:pointer; transition:all .2s; user-select:none; }
-    .cat-pill:hover, .cat-pill.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .cat-pill:hover, .cat-pill.active { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
     .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
     .product-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden; cursor:pointer; transition:transform .22s, box-shadow .22s, border-color .22s; display:flex; flex-direction:column; }
     .product-card:hover { transform:translateY(-5px); box-shadow:0 18px 45px rgba(0,0,0,.35); border-color:color-mix(in srgb,var(--primary) 35%,transparent); }
@@ -403,14 +469,15 @@ SK.injectBaseCSS = function () {
     .product-footer { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .product-price { font-family:var(--font-head); font-size:1.1rem; font-weight:800; }
     .product-old { font-size:.8rem; color:var(--text3); text-decoration:line-through; }
-    .add-btn { background:var(--primary); color:#fff; border:none; border-radius:var(--radius-full); padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; font-family:var(--font-body); transition:background .2s,transform .15s; white-space:nowrap; }
+    .add-btn { background:var(--primary); color:var(--on-primary); border:none; border-radius:var(--radius-full); padding:7px 14px; font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font-body); transition:background .2s,transform .15s; white-space:nowrap; }
     .add-btn:hover { opacity:.85; transform:scale(1.04); }
     .stock-in { color:var(--success); } .stock-limited { color:var(--accent); } .stock-out { color:var(--danger); }
     .skeleton { background:linear-gradient(90deg,var(--bg3) 25%,color-mix(in srgb,var(--bg3) 60%,#fff 6%) 50%,var(--bg3) 75%); background-size:800px 100%; animation:shimmer 1.4s infinite; border-radius:8px; }
     @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
     .sk-default footer { border-top:1px solid var(--border); padding:28px 24px; text-align:center; color:var(--text3); font-size:13px; }
     .sk-default footer a { color:var(--primary); text-decoration:none; }
-    @media(max-width:600px) { .search-wrap{display:none} .products-grid{grid-template-columns:repeat(2,1fr);gap:12px} }
+    @media(max-width:720px) { .nav-links{display:none} }
+    @media(max-width:600px) { .search-wrap{display:none} .products-grid{grid-template-columns:repeat(2,1fr);gap:12px} nav#mainNav{height:58px;padding:0 16px} }
     @media(max-width:360px) { .products-grid{grid-template-columns:1fr} }
   `;
   document.head.appendChild(s);

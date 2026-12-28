@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Services</title>
-  <link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" />
+  <link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@300;400;500;600&display=swap" />
   <style>html.sk-loading body{opacity:0}body{opacity:1;transition:opacity .25s ease}</style>
   <script>setTimeout(function(){document.documentElement.classList.remove("sk-loading");},1800);</script>
   <style>
@@ -12,7 +12,7 @@
     .svc-hero h1 { font-family:var(--font-head); font-size:clamp(1.9rem,5vw,2.6rem); margin-bottom:14px; }
     .svc-hero p { color:var(--text2); font-size:15px; }
     .svc-grid { max-width:900px; margin:0 auto; padding:50px 24px 70px; display:grid; gap:18px; }
-    .svc-row { display:flex; gap:18px; background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:24px; align-items:flex-start; }
+    .svc-row { display:flex; gap:18px; background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:24px; align-items:flex-start; }
     .svc-row svg { width:26px; height:26px; color:var(--primary); flex-shrink:0; margin-top:2px; }
     .svc-row h3 { font-family:var(--font-head); font-size:1.05rem; margin-bottom:6px; }
     .svc-row p { color:var(--text2); font-size:14px; line-height:1.65; }
@@ -63,7 +63,9 @@
       const email = SK.config.contact?.channels?.email;
       const phone = SK.config.contact?.channels?.phone;
       if (email || phone) {
-        document.getElementById('svcContact').innerHTML = `Reach us${email ? ` at <a href="mailto:${email}" style="color:var(--primary)">${email}</a>`:''}${phone ? `${email?' or call ':'at '}<a href="tel:${phone}" style="color:var(--primary)">${phone}</a>`:''} — we usually reply within a day.`;
+        const safeEmail = SK.escapeHtml(email || '');
+        const safePhone = SK.escapeHtml(phone || '');
+        document.getElementById('svcContact').innerHTML = `Reach us${safeEmail ? ` at <a href="mailto:${safeEmail}" style="color:var(--primary)">${safeEmail}</a>`:''}${safePhone ? `${safeEmail?' or call ':' at '}<a href="tel:${safePhone}" style="color:var(--primary)">${safePhone}</a>`:''} — we usually reply within a day.`;
       }
       document.title = `Services — ${SK.config.store?.name || 'My Store'}`;
       SK.reveal();

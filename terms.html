@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terms of Service</title>
-  <link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" />
+  <link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@300;400;500;600&display=swap" />
   <style>html.sk-loading body{opacity:0}body{opacity:1;transition:opacity .25s ease}</style>
   <script>setTimeout(function(){document.documentElement.classList.remove("sk-loading");},1800);</script>
   <style>
@@ -70,10 +70,13 @@
       }
       document.getElementById('returnsText').textContent = legal.returnsNotes || `You may request a return or exchange within ${biz.returnsWindowDays || 30} days of delivery. Contact us to arrange it.`;
       if (legal.termsNotes) {
-        document.querySelector('.legal-wrap').insertAdjacentHTML('beforeend', `<h2>Additional Notes</h2><p>${legal.termsNotes}</p>`);
+        document.querySelector('.legal-wrap').insertAdjacentHTML('beforeend', `<h2>Additional Notes</h2><p>${SK.escapeHtml(legal.termsNotes).replace(/\n/g, '<br />')}</p>`);
       }
       const email = SK.config.contact?.channels?.email;
-      if (email) document.getElementById('contactLine').innerHTML = `For any questions about these terms, email us at <a href="mailto:${email}">${email}</a>.`;
+      if (email) {
+        const safeEmail = SK.escapeHtml(email);
+        document.getElementById('contactLine').innerHTML = `For any questions about these terms, email us at <a href="mailto:${safeEmail}">${safeEmail}</a>.`;
+      }
       document.title = `Terms of Service — ${SK.config.store?.name || 'My Store'}`;
       SK.reveal();
     }

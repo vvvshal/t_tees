@@ -342,15 +342,29 @@
       let bagCount = 0;
       let bagItems = [];
       try {
-        const storedBag = JSON.parse(localStorage.getItem('tt_bag') || '[]');
+        const rawBag = localStorage.getItem('tt_bag');
+        const legacyBag = rawBag === null ? localStorage.getItem('sk_cart') : null;
+        const storedBag = JSON.parse((rawBag !== null ? rawBag : legacyBag) || '[]');
         if (Array.isArray(storedBag)) {
-          bagItems = storedBag.filter(it => it && it.label && Number(it.price) >= 0).map(it => ({
+          bagItems = storedBag.filter(it => it && (it.label || it.name) && Number(it.price) >= 0).map(it => ({
             ...it,
             id: String(it.id || ''),
-            qty: Math.max(1, Math.floor(Number(it.qty) || 1))
+            label: String(it.label || it.name || ''),
+            name: String(it.name || it.label || ''),
+            spec: String(it.spec || 'Standard'),
+            image: String(it.image || ''),
+            tint: String(it.tint || ''),
+            price: Number(it.price) || 0,
+            qty: Math.min(99, Math.max(1, Math.floor(Number(it.qty) || 1)))
           }));
           bagCount = bagItems.reduce((sum, it) => sum + it.qty, 0);
           navBag.textContent = `Bag (${bagCount})`;
+          if (legacyBag !== null) {
+            try {
+              localStorage.setItem('tt_bag', JSON.stringify(bagItems));
+              localStorage.removeItem('sk_cart');
+            } catch (e) {}
+          }
         }
       } catch (e) { bagItems = []; }
 
@@ -358,6 +372,58 @@
         bagCount = bagItems.reduce((sum, it) => sum + (Number(it.qty) || 1), 0);
         navBag.textContent = `Bag (${bagCount})`;
         try { localStorage.setItem('tt_bag', JSON.stringify(bagItems)); } catch (e) {}
+      }
+
+      function saveCheckoutDraft() {
+        try {
+          sessionStorage.setItem('tt_checkout_draft', JSON.stringify({
+            items: checkoutItems.map((it) => ({
+              id: it.id,
+              label: it.label,
+              spec: it.spec,
+              price: it.price,
+              image: it.image,
+              tint: it.tint,
+              qty: it.qty
+            })),
+            origin: checkoutOrigin,
+            fromBag: !!checkoutFromBag
+          }));
+        } catch (e) {}
+      }
+
+      function readCheckoutDraft() {
+        try {
+          const raw = JSON.parse(sessionStorage.getItem('tt_checkout_draft') || 'null');
+          if (!raw || !Array.isArray(raw.items) || !raw.items.length) return null;
+          const items = raw.items.filter((it) => it && it.id && (it.label || it.name)).map((it) => ({
+            id: String(it.id),
+            label: String(it.label || it.name || ''),
+            spec: String(it.spec || 'Standard'),
+            price: Number(it.price) || 0,
+            image: String(it.image || ''),
+            tint: String(it.tint || ''),
+            qty: Math.min(99, Math.max(1, Math.floor(Number(it.qty) || 1)))
+          }));
+          if (!items.length) return null;
+          return {
+            items,
+            origin: ['detail', 'products', 'stage'].includes(raw.origin) ? raw.origin : 'stage',
+            fromBag: !!raw.fromBag
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearCheckoutDraft() {
+        try { sessionStorage.removeItem('tt_checkout_draft'); } catch (e) {}
+      }
+
+      function releaseCheckoutHash(fallbackHash) {
+        if (window.location.hash === '#checkout') {
+          try { history.replaceState(null, '', fallbackHash); } catch (e) {}
+        }
       }
 
       // Build garment hero showcase elements
@@ -1485,6 +1551,8 @@
       }
 
       function showStage() {
+        clearCheckoutDraft();
+        releaseCheckoutHash('#home');
         activeView = 'stage';
         shopOverlay.classList.remove('active');
         shopOverlay.setAttribute('aria-hidden', 'true');
@@ -1620,7 +1688,7 @@
             const idx = parseInt(btn.dataset.quickIdx || '0', 10);
             const p = PRODUCTS[idx];
             if (!p || p.stock === 'out_of_stock') return;
-            const spec = TABS.map((t) => (t.options[selectedPerTab[0]] || t.options[0] || {}).name).filter(Boolean).join(' · ');
+            const spec = TABS.map((t, i) => (t.options[selectedPerTab[i]] || t.options[0] || {}).name).filter(Boolean).join(' · ');
             bumpBagCount({ id: p.id, label: p.label, spec: spec || 'Standard', price: p.priceNum, image: p.image, tint: p.tint, qty: 1 });
             btn.textContent = 'Added';
             setTimeout(() => {
@@ -1644,6 +1712,8 @@
       }
 
       function openProductsPage() {
+        clearCheckoutDraft();
+        releaseCheckoutHash('#products');
         closeDrawer();
         if (isOpen) {
           openP = 0;
@@ -1662,6 +1732,53 @@
         if (productFilter !== 'all' && !cats.includes(productFilter)) productFilter = 'all';
         renderCurrentProductsView();
         layout();
+      }
+
+      function applyHashRoute() {
+        const raw = window.location.hash.replace(/^#/, '');
+        if (!raw || raw === 'home') {
+          closeDrawer();
+          showStage();
+          return;
+        }
+        if (raw === 'products') {
+          openProductsPage();
+          return;
+        }
+        if (raw === 'bag') {
+          openDrawer('bag');
+          return;
+        }
+        if (raw === 'saved') {
+          openDrawer('saved');
+          return;
+        }
+        if (raw === 'journal') {
+          openDrawer('journal');
+          return;
+        }
+        if (raw === 'checkout') {
+          const draft = readCheckoutDraft();
+          if (draft) openCheckout(draft.items, draft.origin, draft.fromBag);
+          else showStage();
+          return;
+        }
+        if (raw.startsWith('search=')) {
+          let q = raw.slice(7);
+          try { q = decodeURIComponent(q.replace(/\+/g, ' ')); } catch (e) {}
+          productQuery = q;
+          openProductsPage();
+          return;
+        }
+        if (raw === 'customize') {
+          showStage();
+          if (!isOpen) {
+            if (introDone) openConfigurator();
+            else setTimeout(() => {
+              if (!isOpen && window.location.hash === '#customize') openConfigurator();
+            }, 950);
+          }
+        }
       }
 
       function renderCurrentProductsView() {
@@ -1758,6 +1875,8 @@
       function openProductDetail(idx) {
         const p = PRODUCTS[idx];
         if (!p) return;
+        clearCheckoutDraft();
+        releaseCheckoutHash('#products');
         detailProductIdx = idx;
         activeView = 'detail';
         updateNavActive();
@@ -1970,6 +2089,10 @@
         shopOverlay.classList.add('active');
         shopOverlay.setAttribute('aria-hidden', 'false');
         shopOverlay.scrollTop = 0;
+        saveCheckoutDraft();
+        if (window.location.hash !== '#checkout') {
+          try { history.replaceState(null, '', '#checkout'); } catch (e) {}
+        }
 
         let requestedCoupon = '';
         let checkoutBusy = false;
@@ -2355,15 +2478,14 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   orderId: order.id,
-                  items: checkoutItems.map((it) => ({ name: it.label, price: it.price, qty: it.qty })),
-                  currency: order.currency || 'USD',
                   customerEmail: customer.email || undefined,
-                  successUrl: `${window.location.origin}/congrats.html?order=${encodeURIComponent(order.id)}&session_id={CHECKOUT_SESSION_ID}`,
+                  successUrl: `${window.location.origin}/congrats.html?order=${encodeURIComponent(order.id)}&method=stripe&session_id={CHECKOUT_SESSION_ID}`,
                   cancelUrl: `${window.location.origin}/index.html#products`
                 })
               });
               const payData = await payRes.json().catch(() => ({}));
               if (!payRes.ok || !payData.url) throw new Error(payData.error || 'Could not start card payment.');
+              clearCheckoutDraft();
               window.location.href = payData.url;
               return;
             }
@@ -2371,6 +2493,8 @@
             if (checkoutFromBag) {
               deductPurchasedFromBag(Array.isArray(order.items) ? order.items : checkoutItems);
             }
+            clearCheckoutDraft();
+            releaseCheckoutHash('#home');
             showOrderConfirmation(order);
           } catch (e) {
             formMsg.textContent = e && e.message ? e.message : 'Something went wrong. Please try again.';
@@ -2495,7 +2619,7 @@
           btn.addEventListener('click', () => {
             const idx = parseInt(btn.dataset.bagPlus, 10);
             if (bagItems[idx]) {
-              bagItems[idx].qty = Math.min(999, (Number(bagItems[idx].qty) || 1) + 1);
+              bagItems[idx].qty = Math.min(99, (Number(bagItems[idx].qty) || 1) + 1);
               saveBag();
               renderBagDrawer();
               if (activeView === 'checkout') openCheckout(bagItems, 'products', true);
@@ -2577,7 +2701,7 @@
             const idx = parseInt(btn.dataset.savedAdd, 10);
             const p = PRODUCTS[idx];
             if (!p || p.stock === 'out_of_stock') return;
-            const spec = TABS.map((t) => (t.options[selectedPerTab[0]] || t.options[0] || {}).name).filter(Boolean).join(' · ');
+            const spec = TABS.map((t, i) => (t.options[selectedPerTab[i]] || t.options[0] || {}).name).filter(Boolean).join(' · ');
             bumpBagCount({ id: p.id, label: p.label, spec: spec || 'Standard', price: p.priceNum, image: p.image, tint: p.tint, qty: 1 });
             btn.textContent = 'Added';
             setTimeout(() => { if (document.body.contains(btn)) btn.textContent = 'Add to Bag'; }, 1200);
@@ -2652,6 +2776,8 @@
 
       // Resize listener
       window.addEventListener('resize', layout);
+      window.addEventListener('hashchange', applyHashRoute);
+      applyHashRoute();
 
       // Start with the featured garment and fonts; other products load when selected.
       function startIntro() {
