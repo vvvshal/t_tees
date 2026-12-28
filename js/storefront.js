@@ -79,7 +79,7 @@
       }
 
       function currencySymbol() {
-        return (SITE_CONFIG.store && SITE_CONFIG.store.currencySymbol) || '$';
+        return (SITE_CONFIG.store && SITE_CONFIG.store.currencySymbol) || '₹';
       }
 
       function formatMoney(value) {

@@ -22,7 +22,7 @@ SK.loadConfig = async function () {
       const r = await fetch('./config.json?' + Date.now());
       SK.config = await r.json();
     } catch (e2) {
-      SK.config = { store: { name: 'My Store', currencySymbol: '$' }, design: {}, contact: { channels: {}, checkoutChannels: [] }, features: {}, checkout: {}, footer: {} };
+      SK.config = { store: { name: 'My Store', currency: 'INR', currencySymbol: '₹' }, design: {}, contact: { channels: {}, checkoutChannels: [] }, features: {}, checkout: {}, footer: {} };
     }
   }
   SK.applyDesign();
@@ -217,7 +217,7 @@ SK._updateCartBadge = function () {
 
 // ── FORMAT ─────────────────────────────────────────────────
 SK.price = function (amount) {
-  const sym = SK.config.store?.currencySymbol || '$';
+  const sym = SK.config.store?.currencySymbol || '₹';
   return sym + parseFloat(amount).toFixed(2);
 };
 

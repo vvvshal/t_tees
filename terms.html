@@ -31,7 +31,7 @@
     <p>Adding items to your cart does not guarantee stock availability. Orders are confirmed once we've been in touch with you through your chosen contact channel at checkout.</p>
 
     <h2>Pricing</h2>
-    <p>All prices are listed in <span id="currencyLine">USD</span> and are subject to change without prior notice. The price at the time your order is confirmed is the price you pay.</p>
+    <p>All prices are listed in <span id="currencyLine">INR</span> and are subject to change without prior notice. The price at the time your order is confirmed is the price you pay.</p>
 
     <h2>Shipping</h2>
     <p id="shippingText">Orders are usually processed within 1-2 business days.</p>
@@ -61,7 +61,7 @@
       document.getElementById('yr').textContent = new Date().getFullYear();
       document.getElementById('storeNameInline').textContent = SK.config.store?.name || 'this store';
       document.getElementById('updatedLine').textContent = 'Last updated ' + new Date().toLocaleDateString('en-US',{year:'numeric',month:'long'});
-      document.getElementById('currencyLine').textContent = SK.config.store?.currency || 'USD';
+      document.getElementById('currencyLine').textContent = SK.config.store?.currency || 'INR';
       const biz = SK.config.business || {};
       const legal = SK.config.legal || {};
       if (biz.shippingNote) document.getElementById('shippingText').textContent = biz.shippingNote;

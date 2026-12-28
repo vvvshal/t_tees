@@ -253,7 +253,7 @@
       };
       const fmtMoney = (n) => {
         const num = Number(n) || 0;
-        return '$' + num.toLocaleString(undefined, { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
+        return '₹' + num.toLocaleString(undefined, { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
       };
       const fmtDate = (s) => {
         const d = new Date(s);
@@ -570,7 +570,7 @@
             <td><strong>${esc(o.id)}</strong><br><span class="muted" style="font-size:12px">${(o.items || []).length} item(s)</span></td>
             <td>${esc(fmtDate(o.createdAt))}</td>
             <td>${esc(c.name || '')}<br><span class="muted" style="font-size:12px">${esc(c.phone || c.email || '')}</span></td>
-            <td>${esc((o.currencySymbol || '$') + (Number(o.total) || 0).toLocaleString(undefined, { minimumFractionDigits: (Number(o.total) || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 }))}</td>
+            <td>${esc((o.currencySymbol || '₹') + (Number(o.total) || 0).toLocaleString(undefined, { minimumFractionDigits: (Number(o.total) || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 }))}</td>
             <td><select data-pay="${realIdx}" style="padding:5px 7px;font-size:12px">${payOpts.map(p => `<option value="${p}" ${(o.paymentStatus || 'pending') === p ? 'selected' : ''}>${p}</option>`).join('')}</select><br><span class="muted" style="font-size:11px">${esc(o.paymentMethod || '')}</span></td>
             <td><select data-status="${realIdx}" style="padding:5px 7px;font-size:12px">${statusOpts.map(st => `<option value="${st}" ${(o.status || 'new') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></td>
             <td><button class="btn sm" data-view-order="${realIdx}">View</button></td>

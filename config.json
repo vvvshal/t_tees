@@ -4,8 +4,8 @@
     "tagline": "Everyday tees and fleece, made in substantial cotton and considered fits.",
     "logo": "",
     "favicon": "",
-    "currency": "USD",
-    "currencySymbol": "$"
+    "currency": "INR",
+    "currencySymbol": "₹"
   },
   "design": {
     "theme": "night",
@@ -31,7 +31,7 @@
   },
   "announcement": {
     "enabled": false,
-    "text": "Free shipping on all orders above $150!",
+    "text": "Free shipping on all orders above ₹150!",
     "bgColor": "#22251F",
     "textColor": "#FFFFFF"
   },
@@ -163,7 +163,7 @@
     },
     "paypal": {
       "clientId": "",
-      "currency": "USD"
+      "currency": "INR"
     },
     "razorpay": {
       "keyId": ""
