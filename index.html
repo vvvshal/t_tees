@@ -1,13 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-d="2">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Trendy tees — Streetwear &amp; Essentials</title>
   <meta name="description" content="Everyday tees and fleece, made in substantial cotton and considered fits." />
+  <meta name="theme-color" content="#121014" />
   <meta property="og:title" content="Trendy tees — Streetwear &amp; Essentials" />
   <meta property="og:description" content="Everyday tees and fleece, made in substantial cotton and considered fits." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="./design/logo-profile.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="./design/logo-profile.png" />
+  <link rel="icon" type="image/png" href="./design/logo-profile.png" />
+  <link rel="apple-touch-icon" href="./design/logo-profile.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,300..700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: "Inter Tight";
@@ -1753,11 +1762,290 @@
       .shop-controls { width: 100%; }
     }
   </style>
+  <style id="nightTheme">
+    :root,
+    html[data-d="2"] {
+      color-scheme: dark;
+      --night-bg: #121014;
+      --night-card: #1e1b22;
+      --night-text: #f6f2ee;
+      --night-line: #38333f;
+      --night-tile: #2a2630;
+      --night-muted: rgba(246, 242, 238, .64);
+      --stage: #121014;
+      --ink: #f6f2ee;
+      --panel-open: #1e1b22;
+      --plus: #f6f2ee;
+      --tint: #2a2630;
+      --on: #f6f2ee;
+      --accent: #f6f2ee;
+      --shop-bg: #121014;
+      --shop-ink: #f6f2ee;
+      --site-bg: #121014;
+      --site-card: #1e1b22;
+      --site-ink: #f6f2ee;
+      --site-accent: #f6f2ee;
+      --brand-accent: #f6f2ee;
+    }
+    html, body {
+      background-color: #121014 !important;
+      color: #f6f2ee !important;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    }
+    body { color-scheme: dark; }
+    .stage { background-color: #121014 !important; }
+    button, input, select, textarea { font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
+      outline-color: #f6f2ee !important;
+    }
+    .nav.on-shop .logo, .nav.on-shop .nav-link { color: #f6f2ee !important; }
+    .logo { color: #f6f2ee !important; display: inline-flex; align-items: center; }
+    .logo-svg { display: block; height: 1em; width: auto; color: inherit; overflow: visible; }
+    .logo-svg text { font-family: "Anton", Impact, "Arial Narrow", sans-serif; }
+    .nav-link { color: #f6f2ee !important; }
+    .panel {
+      background-color: #1e1b22 !important;
+      border: 1px solid #38333f;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .45) !important;
+    }
+    .garment-photo {
+      mix-blend-mode: normal !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+      filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .38));
+    }
+    .garment-fallback { color: #f6f2ee !important; }
+    .hero-kicker { color: rgba(246, 242, 238, .62) !important; z-index: 5 !important; }
+    .title {
+      color: #f6f2ee !important;
+      z-index: 6 !important;
+      font-family: "Anton", Impact, "Arial Narrow", sans-serif !important;
+      font-weight: 400 !important;
+      letter-spacing: .025em !important;
+      text-transform: uppercase;
+    }
+    .title-first, .title-word {
+      font-family: "Anton", Impact, "Arial Narrow", sans-serif !important;
+      font-style: normal !important;
+      font-weight: 400 !important;
+      font-size: 1em !important;
+      letter-spacing: .025em !important;
+    }
+    .stage-category { color: rgba(246, 242, 238, .58) !important; z-index: 6 !important; }
+    .stage-category-label { color: rgba(246, 242, 238, .42) !important; }
+    .buy-now-stage, .style-it-btn {
+      border-radius: 4px !important;
+      font-family: "DM Sans", sans-serif !important;
+      font-weight: 600 !important;
+      letter-spacing: .01em;
+      transition: opacity .25s ease, transform .25s ease, color .55s ease, background-color .55s ease, border-color .55s ease;
+    }
+    .buy-now-stage {
+      border-color: #f6f2ee !important;
+      background: #f6f2ee !important;
+      color: #121014 !important;
+    }
+    .style-it-btn {
+      position: fixed;
+      z-index: 7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 112px;
+      height: 48px;
+      padding: 0 20px;
+      border: 1px solid #38333f;
+      background: transparent;
+      color: #f6f2ee;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+    .style-it-btn.shown { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .style-it-btn:hover { border-color: #f6f2ee; transform: translateY(-2px); }
+    .counter { color: #f6f2ee !important; }
+    .counter-total { opacity: .45; }
+    .arrow-btn { color: #f6f2ee !important; border-color: #38333f !important; }
+    .arrow-btn:hover { background-color: #f6f2ee !important; color: #121014 !important; border-color: #f6f2ee !important; }
+    .open-name, .open-price, .open-price-lbl, .cfg-title { color: #f6f2ee !important; }
+    .open-name, .cfg-title { font-family: "Anton", Impact, "Arial Narrow", sans-serif !important; font-weight: 400 !important; letter-spacing: .02em !important; text-transform: uppercase; }
+    .cfg-title-top, .cfg-title-sub { font-family: inherit !important; font-style: normal !important; font-weight: 400 !important; }
+    .open-price-lbl { color: rgba(246, 242, 238, .58) !important; }
+    .open-plus { background-color: #f6f2ee !important; }
+    .open-plus svg { stroke: #121014 !important; }
+    .back-btn { color: #f6f2ee !important; border-color: #38333f !important; border-radius: 4px !important; }
+    .back-btn:hover { background-color: #f6f2ee !important; color: #121014 !important; border-color: #f6f2ee !important; }
+    .cfg-tab {
+      background: #2a2630 !important;
+      border: 1px solid #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+      flex: 0 0 auto;
+    }
+    .cfg-tab:hover:not(.active) { border-color: #f6f2ee !important; }
+    .cfg-tab.active { background: #f6f2ee !important; border-color: #f6f2ee !important; color: #121014 !important; }
+    .cfg-opt-label { color: #f6f2ee !important; font-family: "DM Sans", sans-serif !important; }
+    .cfg-tabs, .cfg-tiles { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+    .cfg-tabs::-webkit-scrollbar, .cfg-tiles::-webkit-scrollbar { display: none; }
+    .cfg-tiles::-webkit-scrollbar { display: none; }
+    .cfg-tile {
+      background: #2a2630 !important;
+      border: 1px solid #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+      flex: 0 0 auto;
+    }
+    .cfg-tile:hover:not(.active) { border-color: #f6f2ee !important; }
+    .cfg-tile.active { border-color: #f6f2ee !important; box-shadow: inset 0 0 0 1px #f6f2ee; }
+    .size-badge { color: #f6f2ee !important; }
+    .tile-caption { color: rgba(246, 242, 238, .78) !important; }
+    .swatch { box-shadow: inset 0 0 0 1px rgba(246, 242, 238, .22) !important; }
+    .fly-garment img { mix-blend-mode: normal !important; }
+
+    .shop-overlay { background: #121014 !important; color: #f6f2ee !important; }
+    .shop-nav-guard { background: rgba(18, 16, 20, .94) !important; border-bottom-color: #38333f !important; }
+    .shop-h1 { color: #f6f2ee !important; font-family: "Anton", Impact, "Arial Narrow", sans-serif !important; font-weight: 400 !important; letter-spacing: .02em !important; text-transform: uppercase; }
+    .shop-h1 em { font-family: inherit !important; font-style: normal !important; font-weight: inherit !important; letter-spacing: inherit !important; }
+    .shop-sub { color: rgba(246, 242, 238, .62) !important; }
+    .shop-back-btn { color: #f6f2ee !important; border-color: #38333f !important; border-radius: 4px !important; }
+    .shop-back-btn:hover { background: #f6f2ee !important; color: #121014 !important; border-color: #f6f2ee !important; }
+    .shop-category-list { border-color: #38333f !important; }
+    .shop-category-card { color: rgba(246, 242, 238, .72) !important; }
+    .shop-category-card:hover { color: #f6f2ee !important; }
+    .shop-category-card.active { border-color: #f6f2ee !important; color: #f6f2ee !important; }
+    .shop-category-count { color: rgba(246, 242, 238, .46) !important; }
+    .sort-btn, .tt-search {
+      background: transparent !important;
+      color: #f6f2ee !important;
+      border-color: #38333f !important;
+      border-radius: 4px !important;
+    }
+    .sort-btn:hover, .tt-search:focus { border-color: #f6f2ee !important; }
+    .tt-search::placeholder { color: rgba(246, 242, 238, .42) !important; }
+    .tt-saved-btn.active { background: #f6f2ee !important; color: #121014 !important; border-color: #f6f2ee !important; }
+    .product-card { color: #f6f2ee !important; }
+    .product-thumb-box {
+      background: #2a2630 !important;
+      border-radius: 4px !important;
+    }
+    .product-photo, .detail-photo {
+      mix-blend-mode: normal !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+      filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .28));
+    }
+    .product-photo-fallback { color: #f6f2ee !important; }
+    .product-name { color: #f6f2ee !important; font-family: "Anton", Impact, "Arial Narrow", sans-serif !important; font-weight: 400 !important; letter-spacing: .025em !important; text-transform: uppercase; }
+    .product-name em { font-family: inherit !important; font-style: normal !important; font-weight: inherit !important; }
+    .product-meta, .product-desc, .product-idx { color: rgba(246, 242, 238, .58) !important; }
+    .product-bottom { border-top-color: #38333f !important; }
+    .product-price { color: #f6f2ee !important; }
+    .quick-add-btn {
+      background: transparent !important;
+      border-color: #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+    }
+    .quick-add-btn:hover:not(:disabled) { background: #f6f2ee !important; border-color: #f6f2ee !important; color: #121014 !important; }
+    .product-cta { color: rgba(246, 242, 238, .64) !important; }
+    .tt-badge { background: #f6f2ee !important; color: #121014 !important; border-radius: 4px !important; }
+    .tt-out { background: rgba(18, 16, 20, .88) !important; color: #f6f2ee !important; border: 1px solid #38333f; }
+    .tt-wish { background: #1e1b22 !important; border-color: #38333f !important; color: #f6f2ee !important; }
+    .tt-wish.active { background: #f6f2ee !important; border-color: #f6f2ee !important; color: #121014 !important; }
+    .tt-empty h3 { color: #f6f2ee; }
+    .tt-empty p { color: rgba(246, 242, 238, .58); }
+    .detail-gallery, .checkout-card, .confirm-card {
+      background: #1e1b22 !important;
+      border-color: #38333f !important;
+      border-radius: 4px !important;
+      color: #f6f2ee !important;
+    }
+    .detail-stage { background: #2a2630 !important; border-radius: 4px !important; }
+    .detail-specs { border-top-color: #38333f !important; }
+    .spec-lbl { color: rgba(246, 242, 238, .56) !important; }
+    .spec-val { color: #f6f2ee !important; }
+    .detail-price { color: #f6f2ee !important; }
+    .detail-desc { color: rgba(246, 242, 238, .68) !important; }
+    .detail-options { border-color: #38333f !important; }
+    .opt-group-lbl { color: #f6f2ee !important; }
+    .opt-btn {
+      background: transparent !important;
+      border-color: #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+    }
+    .opt-btn:hover:not(.active) { border-color: #f6f2ee !important; }
+    .opt-btn.active { background: #f6f2ee !important; border-color: #f6f2ee !important; color: #121014 !important; }
+    .btn-primary {
+      background: #f6f2ee !important;
+      color: #121014 !important;
+      border-radius: 4px !important;
+    }
+    .btn-secondary {
+      border-color: #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+    }
+    .btn-secondary:hover { background: rgba(246, 242, 238, .08) !important; }
+    .checkout-sec-title { color: #f6f2ee !important; }
+    .form-lbl { color: rgba(246, 242, 238, .66) !important; }
+    .form-input {
+      background: #121014 !important;
+      border-color: #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+    }
+    .form-input:focus { border-color: #f6f2ee !important; background: #121014 !important; }
+    .form-input::placeholder { color: rgba(246, 242, 238, .4) !important; }
+    .pay-opt { border-color: #38333f !important; background: #121014; }
+    .pay-opt input { accent-color: #f6f2ee !important; }
+    .summary-thumb { background: #2a2630 !important; border-radius: 4px !important; }
+    .summary-thumb img, .tt-saved-thumb img { mix-blend-mode: normal !important; }
+    .summary-spec, .bag-item-spec { color: rgba(246, 242, 238, .58) !important; }
+    .summary-row { color: rgba(246, 242, 238, .7) !important; }
+    .summary-total { border-top-color: #38333f !important; color: #f6f2ee !important; }
+    .confirm-icon { background: #f6f2ee !important; color: #121014 !important; border-radius: 4px !important; }
+    .tt-coupon-msg, .tt-form-msg { color: #f39aa1 !important; }
+    .tt-discount-row { color: #9bd0ad !important; }
+    .tt-qty { border-color: #38333f !important; border-radius: 4px !important; }
+    .tt-qty button:hover { background: rgba(246, 242, 238, .08) !important; }
+    .tt-gallery-thumbs .tt-thumb { background: #2a2630 !important; border-color: #38333f !important; border-radius: 4px !important; }
+    .tt-thumb.active, .tt-thumb:hover { border-color: #f6f2ee !important; }
+
+    .drawer-backdrop { background: rgba(0, 0, 0, .58) !important; }
+    .drawer {
+      background: #1e1b22 !important;
+      border-color: #38333f !important;
+      color: #f6f2ee !important;
+      border-radius: 4px !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .45) !important;
+    }
+    .drawer-head { border-bottom-color: #38333f !important; }
+    .drawer-title { color: #f6f2ee !important; font-family: "Anton", Impact, "Arial Narrow", sans-serif !important; font-weight: 400 !important; letter-spacing: .02em !important; text-transform: uppercase; }
+    .drawer-close { border-color: #38333f !important; color: #f6f2ee !important; }
+    .drawer-close:hover { background: #f6f2ee !important; color: #121014 !important; border-color: #f6f2ee !important; }
+    .bag-item-name { color: #f6f2ee; }
+    .bag-footer { border-top-color: #38333f !important; color: #f6f2ee; }
+    .bag-checkout-btn { background: #f6f2ee !important; color: #121014 !important; border-radius: 4px !important; }
+    .tt-saved-thumb { background: #2a2630 !important; border-radius: 4px !important; }
+    .tt-old-price { color: rgba(246, 242, 238, .46) !important; }
+    .bag-item-remove { color: #f39aa1 !important; }
+
+    @media (max-width: 760px) {
+      .shop-h1 { letter-spacing: .02em !important; }
+      .style-it-btn { height: 44px; min-width: 104px; font-size: 13px; }
+    }
+  </style>
 </head>
 <body>
   <div class="stage" id="stage">
     <nav class="nav" id="nav" aria-label="Primary">
-      <a href="#home" class="logo" id="logo">Trendy tees</a>
+      <a href="#home" class="logo" id="logo" aria-label="Trendy tees — home">
+        <svg class="logo-svg" viewBox="0 0 172 26" role="img" aria-label="Trendy tees">
+          <text x="0" y="21" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="25" letter-spacing="1.1">TRENDY TEES</text>
+        </svg>
+      </a>
       <div class="nav-links" id="navLinks">
         <a href="#home" class="nav-link" id="navHome">Home</a>
         <a href="#products" class="nav-link" id="navProducts">Shop all</a>
@@ -1785,6 +2073,9 @@
     <button type="button" class="buy-now-stage" id="stageBuyNow" aria-label="Buy current product now">
       <span>Buy now</span>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+    </button>
+    <button type="button" class="style-it-btn" id="styleItBtn" aria-label="Style current product">
+      <span>Style it</span>
     </button>
 
     <div class="controls" id="controls">

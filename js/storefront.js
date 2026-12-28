@@ -100,7 +100,16 @@
           ? src.images.filter(Boolean)
           : (src.image ? [src.image] : []);
         const image = src.image || images[0] || '';
-        const palette = paletteFor({ ...src, name }, index);
+        const palette = {
+          stage: '#121014',
+          ink: '#f6f2ee',
+          panelOpen: '#1e1b22',
+          swatch: src.swatch || '#f6f2ee',
+          plus: '#f6f2ee',
+          tint: '#2a2630',
+          on: '#f6f2ee',
+          accent: '#f6f2ee'
+        };
         const oldPriceNum = src.oldPrice != null && Number(src.oldPrice) > priceNum ? Number(src.oldPrice) : null;
         return {
           ...src,
@@ -124,14 +133,14 @@
           desc: src.desc || src.description || '',
           stock: src.stock || 'in_stock',
           badge: src.badge || '',
-          swatch: src.swatch || palette.swatch,
-          stage: src.stage || palette.stage,
-          ink: src.ink || palette.ink,
-          panelOpen: src.panelOpen || palette.panelOpen,
-          plus: src.plus || palette.plus,
-          tint: src.tint || palette.tint,
-          on: src.on || palette.on,
-          accent: src.accent || palette.accent
+          swatch: palette.swatch,
+          stage: palette.stage,
+          ink: palette.ink,
+          panelOpen: palette.panelOpen,
+          plus: palette.plus,
+          tint: palette.tint,
+          on: palette.on,
+          accent: palette.accent
         };
       }
 
@@ -179,29 +188,27 @@
         const navLabels = cfg.nav || {};
         if (store.name) {
           document.title = store.name + (store.tagline ? ` — ${store.tagline}` : '');
-          logo.textContent = store.name;
+          logo.setAttribute('aria-label', `${store.name} — home`);
         }
         if (navLabels.home) navHome.textContent = navLabels.home;
         if (navLabels.shop) navProducts.textContent = navLabels.shop;
         if (navLabels.customize) navCustomize.textContent = navLabels.customize;
         if (navLabels.journal) navJournal.textContent = navLabels.journal;
 
-        const root = document.documentElement.style;
-        if (design.accentColor) root.setProperty('--brand-accent', design.accentColor);
-        const sheet = document.getElementById('siteThemeVars') || (() => {
-          const el = document.createElement('style');
-          el.id = 'siteThemeVars';
-          document.head.appendChild(el);
-          return el;
-        })();
-        const vars = [];
-        if (design.bgColor) vars.push(`--site-bg:${design.bgColor};`);
-        if (design.cardColor) vars.push(`--site-card:${design.cardColor};`);
-        if (design.primaryColor) vars.push(`--site-ink:${design.primaryColor};`);
-        if (design.accentColor) vars.push(`--site-accent:${design.accentColor};`);
-        if (design.shopBgColor) vars.push(`--shop-bg:${design.shopBgColor};`);
-        if (design.shopInkColor) vars.push(`--shop-ink:${design.shopInkColor};`);
-        sheet.textContent = `:root{${vars.join('')}}`;
+        document.documentElement.setAttribute('data-d', '2');
+        document.documentElement.style.setProperty('--brand-accent', '#f6f2ee');
+        const nightVars = {
+          '--stage': '#121014',
+          '--ink': '#f6f2ee',
+          '--panel-open': '#1e1b22',
+          '--plus': '#f6f2ee',
+          '--tint': '#2a2630',
+          '--on': '#f6f2ee',
+          '--accent': '#f6f2ee',
+          '--shop-bg': '#121014',
+          '--shop-ink': '#f6f2ee'
+        };
+        Object.entries(nightVars).forEach(([key, value]) => document.documentElement.style.setProperty(key, value));
 
         const ann = cfg.announcement || {};
         let bar = document.getElementById('announcementBar');
@@ -276,6 +283,7 @@
       const stageCategory = document.getElementById('stageCategory');
       const stageCategoryName = document.getElementById('stageCategoryName');
       const stageBuyNow = document.getElementById('stageBuyNow');
+      const styleItBtn = document.getElementById('styleItBtn');
       const counter = document.getElementById('counter');
       const counterCur = document.getElementById('counterCur');
       const arrows = document.getElementById('arrows');
@@ -468,17 +476,17 @@
 
       buildTiles();
 
-      // Apply garment colour variables and text across stage
+      // Apply Night theme variables and product text across stage
       function applyProductTheme(idx, updateWords = true) {
         const p = PRODUCTS[idx];
         const root = document.documentElement.style;
-        root.setProperty('--stage', p.stage);
-        root.setProperty('--ink', p.ink);
-        root.setProperty('--panel-open', p.panelOpen);
-        root.setProperty('--plus', p.plus);
-        root.setProperty('--tint', p.tint);
-        root.setProperty('--on', p.on);
-        root.setProperty('--accent', p.accent);
+        root.setProperty('--stage', '#121014');
+        root.setProperty('--ink', '#f6f2ee');
+        root.setProperty('--panel-open', '#1e1b22');
+        root.setProperty('--plus', '#f6f2ee');
+        root.setProperty('--tint', '#2a2630');
+        root.setProperty('--on', '#f6f2ee');
+        root.setProperty('--accent', '#f6f2ee');
 
         openName.textContent = p.label;
         openPrice.textContent = p.price;
@@ -486,6 +494,7 @@
         panel.setAttribute('aria-label', `Style ${p.label}`);
         openPlus.setAttribute('aria-label', `Add styled ${p.label} to bag`);
         stageBuyNow.setAttribute('aria-label', `Buy ${p.label} now`);
+        styleItBtn.setAttribute('aria-label', `Style ${p.label}`);
         counterCur.textContent = String(idx + 1).padStart(2, '0');
 
         if (updateWords) {
@@ -522,6 +531,8 @@
       function layout() {
         const M = getMetrics();
         const { mobile, vw, vh, u, fx, X, Y } = M;
+        const sheetH = mobile ? Math.min(vh * 0.62, 390 * u + 20) : 0;
+        const sheetTop = mobile ? vh - sheetH : 0;
 
         // Nav
         const onShopOverlay = activeView !== 'stage';
@@ -532,6 +543,7 @@
         stageCategoryName.textContent = catName;
         stageCategory.classList.toggle('shown', activeView === 'stage' && introDone && !isOpen);
         stageBuyNow.classList.toggle('shown', activeView === 'stage' && introDone && !isOpen);
+        styleItBtn.classList.toggle('shown', activeView === 'stage' && introDone && !isOpen);
 
         if (!mobile) {
           logo.style.fontSize = `${22 * u}px`;
@@ -553,9 +565,9 @@
           navBag.style.fontSize = `${linkSize}px`;
           navBag.style.marginLeft = `${20 * u}px`;
         } else {
-          logo.style.fontSize = `${21 * u}px`;
+          logo.style.fontSize = `${17 * u}px`;
           logo.style.left = `${24 * u}px`;
-          logo.style.top = `${26 * u}px`;
+          logo.style.top = `${29 * u}px`;
 
           const linkSize = Math.max(13, 14 * u);
           navLinks.style.right = `${24 * u}px`;
@@ -572,27 +584,27 @@
         }
 
         // Garment row geometry (tailored for 4:3 T-shirt & Hoodie silhouettes)
-        const w0 = (mobile ? 316 : 470) * u;
-        const w1 = (mobile ? 196 : 316) * u;
+        const w0 = (mobile ? 300 : 440) * u;
+        const w1 = (mobile ? 190 : 300) * u;
         const gap = (mobile ? 12 : 28) * u;
         const d1 = w0 / 2 + gap + w1 / 2;
         const d2Step = w1 + gap;
-        const b0 = Y(mobile ? 430 : 600);
-        const b1 = Y(mobile ? 395 : 552);
+        const b0 = Y(mobile ? 410 : 570);
+        const b1 = Y(mobile ? 385 : 528);
 
         // Open target garment parameters
-        const openGarmentW = mobile ? Math.min(276 * u, vw * 0.72) : 530 * u;
+        const openGarmentW = mobile ? Math.min(250 * u, vw * 0.66) : 530 * u;
         const openGarmentCx = mobile ? vw / 2 : X(87) + openGarmentW / 2;
-        const openGarmentBottom = Y(mobile ? 378 : 675);
+        const openGarmentBottom = mobile ? sheetTop - 10 * u : Y(640);
 
-        // Morphing side panel (remains hidden until clicked)
+        // Morphing panel (hidden until opened): bottom sheet on phone, side panel on desktop
         const closedOrigin = mobile
-          ? { x: vw / 2 - 110 * u, y: Y(160), w: 220 * u, h: 260 * u, rTL: 40 * u, rTR: 40 * u, rBR: 40 * u, rBL: 40 * u }
-          : { x: vw / 2 - 180 * u, y: Y(160), w: 360 * u, h: 420 * u, rTL: 56 * u, rTR: 56 * u, rBR: 56 * u, rBL: 56 * u };
+          ? { x: vw / 2 - 110 * u, y: Y(160), w: 220 * u, h: 260 * u, rTL: 4, rTR: 4, rBR: 4, rBL: 4 }
+          : { x: vw / 2 - 180 * u, y: Y(160), w: 360 * u, h: 420 * u, rTL: 4, rTR: 4, rBR: 4, rBL: 4 };
 
         const openTarget = mobile
-          ? { x: 0, y: 0, w: vw, h: Y(392), rTL: 0, rTR: 0, rBR: 40 * u, rBL: 40 * u }
-          : { x: 0, y: 0, w: fx + 602 * u, h: vh, rTL: 0, rTR: 80 * u, rBR: 80 * u, rBL: 0 };
+          ? { x: 0, y: sheetTop, w: vw, h: sheetH, rTL: 4, rTR: 4, rBR: 0, rBL: 0 }
+          : { x: 0, y: 0, w: fx + 602 * u, h: vh, rTL: 0, rTR: 4, rBR: 4, rBL: 0 };
 
         const tOpen = in2(openP);
         const overAmt = in2(openP) * (1 - settle) * 0.09 * openTarget.w;
@@ -656,23 +668,25 @@
           el.style.cursor = (isNearest && !isOpen && openP === 0) ? 'pointer' : 'default';
         }
 
-        // Hero kicker & title
-        const titleSize = (mobile ? 64 : 122) * u;
+        // Hero kicker & title: small, low and in front of the higher garment
+        const titleSize = (mobile ? 32 : 48) * u;
         const titleIntroOp = introDone ? 1 : out3(clamp((introP - 0.45) / 0.55, 0, 1));
         const closedFade = clamp(1 - openP * 3, 0, 1);
 
-        heroKicker.style.fontSize = `${Math.max(12, (mobile ? 13 : 15) * u)}px`;
+        heroKicker.style.fontSize = `${Math.max(11, (mobile ? 11 : 13) * u)}px`;
         heroKicker.style.left = `${mobile ? X(22) : X(70)}px`;
-        heroKicker.style.top = `${(mobile ? Y(526) : Y(696))}px`;
+        heroKicker.style.top = `${(mobile ? Y(548) : Y(738))}px`;
         heroKicker.style.opacity = String(titleIntroOp * closedFade);
 
         titleEl.style.fontSize = `${titleSize}px`;
-        titleEl.style.left = `${mobile ? X(22) : X(70) - 2 * u}px`;
-        titleEl.style.top = `${(mobile ? Y(562) : Y(745)) - 0.2 * titleSize}px`;
+        titleEl.style.left = `${mobile ? X(22) : X(70)}px`;
+        titleEl.style.top = `${(mobile ? Y(570) : Y(768))}px`;
         titleEl.style.opacity = String(titleIntroOp * closedFade);
         stageBuyNow.style.left = `${mobile ? X(22) : X(72)}px`;
-        stageBuyNow.style.top = `${mobile ? Y(650) : Y(862)}px`;
+        stageBuyNow.style.top = `${mobile ? Y(640) : Y(854)}px`;
         stageBuyNow.style.transform = stageBuyNow.classList.contains('shown') ? 'translateY(0)' : 'translateY(8px)';
+        styleItBtn.style.left = mobile ? `${X(22) + 138 * u}px` : `${X(72) + 154 * u}px`;
+        styleItBtn.style.top = `${mobile ? Y(640) : Y(854)}px`;
         stageCategory.style.fontSize = `${Math.max(10, 11 * u)}px`;
 
         // Controls
@@ -751,7 +765,7 @@
           tabEls.forEach((tab) => {
             tab.style.width = `${98 * u}px`;
             tab.style.height = `${85 * u}px`;
-            tab.style.borderRadius = `${14 * u}px`;
+            tab.style.borderRadius = '4px';
             const svg = tab.querySelector('svg');
             svg.style.width = `${34 * u}px`;
             svg.style.height = `${34 * u}px`;
@@ -767,7 +781,7 @@
           Array.from(cfgTiles.children).forEach((tile) => {
             tile.style.width = `${133 * u}px`;
             tile.style.height = `${147 * u}px`;
-            tile.style.borderRadius = `${14 * u}px`;
+            tile.style.borderRadius = '4px';
             tile.style.paddingTop = `${10 * u}px`;
             tile.style.paddingBottom = `${14 * u}px`;
             const cap = tile.querySelector('.tile-caption');
@@ -783,77 +797,79 @@
             }
           });
         } else {
-          openName.style.fontSize = `${28 * u}px`;
-          openName.style.left = `${X(22)}px`;
-          openName.style.top = `${Y(84)}px`;
-
+          const rightEdge = vw - X(22);
           const plusSize = 44 * u;
-          const rightEdge = vw - X(368);
-          openPlus.style.width = `${plusSize}px`;
-          openPlus.style.height = `${plusSize}px`;
-          openPlus.style.left = `${X(368) - plusSize}px`;
-          openPlus.style.top = `${Y(82)}px`;
 
-          const priceRight = rightEdge + plusSize + 12 * u;
-          openPriceLbl.style.fontSize = `${11 * u}px`;
-          openPriceLbl.style.left = 'auto';
-          openPriceLbl.style.right = `${priceRight}px`;
-          openPriceLbl.style.top = `${Y(78)}px`;
-          openPriceLbl.style.textAlign = 'right';
+          openName.style.fontSize = `${25 * u}px`;
+          openName.style.left = `${X(22)}px`;
+          openName.style.top = `${sheetTop + 24 * u}px`;
+
+          backBtn.style.width = `${82 * u}px`;
+          backBtn.style.height = `${34 * u}px`;
+          backBtn.style.left = `${rightEdge - 82 * u}px`;
+          backBtn.style.top = `${sheetTop + 18 * u}px`;
+          backBtn.style.fontSize = `${Math.max(11, 12 * u)}px`;
+          backBtn.querySelector('svg').style.width = `${13 * u}px`;
+          backBtn.querySelector('svg').style.height = `${13 * u}px`;
+
+          openPriceLbl.style.fontSize = `${10 * u}px`;
+          openPriceLbl.style.left = `${X(22)}px`;
+          openPriceLbl.style.right = 'auto';
+          openPriceLbl.style.top = `${sheetTop + 64 * u}px`;
+          openPriceLbl.style.textAlign = 'left';
 
           openPrice.style.fontSize = `${20 * u}px`;
-          openPrice.style.left = 'auto';
-          openPrice.style.right = `${priceRight}px`;
-          openPrice.style.top = `${Y(96)}px`;
-          openPrice.style.textAlign = 'right';
+          openPrice.style.left = `${X(22)}px`;
+          openPrice.style.right = 'auto';
+          openPrice.style.top = `${sheetTop + 80 * u}px`;
+          openPrice.style.textAlign = 'left';
 
-          backBtn.style.width = `${86 * u}px`;
-          backBtn.style.height = `${38 * u}px`;
-          backBtn.style.left = `${X(22)}px`;
-          backBtn.style.top = `${Y(412)}px`;
-          backBtn.style.fontSize = `${Math.max(12, 13 * u)}px`;
-          backBtn.querySelector('svg').style.width = `${14 * u}px`;
-          backBtn.querySelector('svg').style.height = `${14 * u}px`;
+          openPlus.style.width = `${plusSize}px`;
+          openPlus.style.height = `${plusSize}px`;
+          openPlus.style.left = `${rightEdge - plusSize}px`;
+          openPlus.style.top = `${sheetTop + 68 * u}px`;
 
-          cfgTitle.style.fontSize = `${40 * u}px`;
+          cfgTitle.style.fontSize = `${22 * u}px`;
           cfgTitle.style.left = `${X(22)}px`;
-          cfgTitle.style.top = `${Y(462)}px`;
+          cfgTitle.style.top = `${sheetTop + 118 * u}px`;
 
           cfgTabs.style.left = `${X(22)}px`;
-          cfgTabs.style.top = `${Y(582)}px`;
-          cfgTabs.style.gap = `${10 * u}px`;
+          cfgTabs.style.top = `${sheetTop + 158 * u}px`;
+          cfgTabs.style.gap = `${8 * u}px`;
+          cfgTabs.style.maxWidth = `${vw - X(44)}px`;
           tabEls.forEach((tab) => {
-            tab.style.width = `${79 * u}px`;
-            tab.style.height = `${62 * u}px`;
-            tab.style.borderRadius = `${12 * u}px`;
+            tab.style.width = `${70 * u}px`;
+            tab.style.height = `${50 * u}px`;
+            tab.style.borderRadius = '4px';
             const svg = tab.querySelector('svg');
-            svg.style.width = `${26 * u}px`;
-            svg.style.height = `${26 * u}px`;
+            svg.style.width = `${22 * u}px`;
+            svg.style.height = `${22 * u}px`;
           });
 
-          cfgOptLabel.style.fontSize = `${16 * u}px`;
+          cfgOptLabel.style.fontSize = `${13 * u}px`;
           cfgOptLabel.style.left = `${X(22)}px`;
-          cfgOptLabel.style.top = `${Y(660)}px`;
+          cfgOptLabel.style.top = `${sheetTop + 220 * u}px`;
 
           cfgTiles.style.left = `${X(22)}px`;
-          cfgTiles.style.top = `${Y(690)}px`;
-          cfgTiles.style.gap = `${10 * u}px`;
+          cfgTiles.style.top = `${sheetTop + 244 * u}px`;
+          cfgTiles.style.gap = `${8 * u}px`;
+          cfgTiles.style.maxWidth = `${vw - X(44)}px`;
           Array.from(cfgTiles.children).forEach((tile) => {
-            tile.style.width = `${79 * u}px`;
-            tile.style.height = `${104 * u}px`;
-            tile.style.borderRadius = `${12 * u}px`;
-            tile.style.paddingTop = `${8 * u}px`;
-            tile.style.paddingBottom = `${10 * u}px`;
+            tile.style.width = `${74 * u}px`;
+            tile.style.height = `${90 * u}px`;
+            tile.style.borderRadius = '4px';
+            tile.style.paddingTop = `${7 * u}px`;
+            tile.style.paddingBottom = `${8 * u}px`;
             const cap = tile.querySelector('.tile-caption');
-            cap.style.fontSize = `${Math.max(11, 12 * u)}px`;
+            cap.style.fontSize = `${Math.max(10, 11 * u)}px`;
             const badge = tile.querySelector('.size-badge');
             if (badge) {
-              badge.style.fontSize = `${22 * u}px`;
+              badge.style.fontSize = `${20 * u}px`;
             }
             const sw = tile.querySelector('.swatch');
             if (sw) {
-              sw.style.width = `${42 * u}px`;
-              sw.style.height = `${42 * u}px`;
+              sw.style.width = `${34 * u}px`;
+              sw.style.height = `${34 * u}px`;
             }
           });
         }
@@ -1205,6 +1221,10 @@
         if (!isOpen && !dragging) {
           openConfigurator();
         }
+      });
+
+      styleItBtn.addEventListener('click', () => {
+        if (!isOpen) openConfigurator();
       });
 
       panel.addEventListener('keydown', (e) => {
