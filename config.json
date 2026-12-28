@@ -21,7 +21,7 @@
     "buttonStyle": "sharp",
     "heroStyle": "editorial",
     "cardHoverEffect": "lift",
-    "productColumns": 3,
+    "productColumns": 4,
     "stageColor": "#121014",
     "inkColor": "#f6f2ee",
     "panelColor": "#1e1b22",
@@ -142,7 +142,7 @@
     "thankYouMessage": "Thank you for your order! We will be in touch shortly.",
     "requirePhone": true,
     "requireEmail": false,
-    "defaultCountry": "United States",
+    "defaultCountry": "India",
     "shippingFee": 0,
     "freeShippingThreshold": 150,
     "taxPercent": 0
@@ -151,7 +151,7 @@
   "payments": {
     "methods": {
       "cod": true,
-      "social": true,
+      "social": false,
       "stripe": false,
       "paypal": false,
       "razorpay": false

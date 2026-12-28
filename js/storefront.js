@@ -1937,6 +1937,25 @@
         return { subtotal, discount, coupon, couponIssue, code: coupon ? coupon.code : '', shipping, tax, total };
       }
 
+      function deductPurchasedFromBag(purchasedItems) {
+        const pool = new Map();
+        (Array.isArray(purchasedItems) ? purchasedItems : []).forEach((item) => {
+          const key = `${item.id}||${item.spec || ''}`;
+          pool.set(key, (pool.get(key) || 0) + Math.max(1, Math.floor(Number(item.qty) || 1)));
+        });
+        const remaining = [];
+        bagItems.forEach((bagItem) => {
+          const key = `${bagItem.id}||${bagItem.spec || ''}`;
+          const qty = Math.max(1, Math.floor(Number(bagItem.qty) || 1));
+          const available = pool.get(key) || 0;
+          const deduct = Math.min(qty, available);
+          if (deduct > 0) pool.set(key, available - deduct);
+          if (qty - deduct > 0) remaining.push({ ...bagItem, qty: qty - deduct });
+        });
+        bagItems = remaining;
+        saveBag();
+      }
+
       function openCheckout(items, origin, fromBag) {
         closeDrawer();
         checkoutItems = items.map((it) => ({
@@ -1952,9 +1971,12 @@
         shopOverlay.setAttribute('aria-hidden', 'false');
         shopOverlay.scrollTop = 0;
 
-        let couponInputCode = '';
-        let appliedCoupon = '';
+        let requestedCoupon = '';
         let checkoutBusy = false;
+        let quote = null;
+        let quoteLoading = false;
+        let quoteError = '';
+        let quoteSeq = 0;
         const checkoutCfg = SITE_CONFIG.checkout || {};
         const payCfg = SITE_CONFIG.payments || {};
         const payMethods = payCfg.methods || { cod: true };
@@ -1965,42 +1987,58 @@
           { id: 'paypal', label: 'PayPal', hint: 'Pay with your PayPal account.' },
           { id: 'razorpay', label: 'Razorpay', hint: 'Cards, UPI and netbanking.' }
         ];
-        const enabledMethods = methodDefs.filter((m) => payMethods[m.id] !== false && (payMethods[m.id] === true || m.id === 'cod' || m.id === 'social' || payMethods[m.id] != null));
+        const enabledMethods = methodDefs.filter((m) => payMethods[m.id] === true);
         const methodsToShow = enabledMethods.length ? enabledMethods : [methodDefs[0]];
         const firstEnabledId = methodsToShow.some((m) => m.id === checkoutCfg.paymentMethod) ? checkoutCfg.paymentMethod : methodsToShow[0].id;
 
-        const summaryHtml = (totals) => `
-          <div class="summary-items">
-            ${checkoutItems.map((it) => `
+        const summaryHtml = (data) => {
+          if (!checkoutItems.length) {
+            return `<div class="tt-empty"><h3>Your bag is empty</h3><p>Add a piece before checking out.</p></div>`;
+          }
+          const items = checkoutItems.map((it, idx) => {
+            const line = data && Array.isArray(data.items) ? data.items[idx] : null;
+            const lineTotal = line && Number.isFinite(Number(line.lineTotal)) ? Number(line.lineTotal) : null;
+            return `
               <div class="summary-item">
                 <div class="summary-thumb" style="background:${it.tint || '#F5F6F9'};">
                   <img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.label)}" referrerpolicy="no-referrer" />
                 </div>
                 <div class="summary-meta">
-                  <div class="summary-name">${escapeHtml(it.label)}${it.qty > 1 ? ` × ${it.qty}` : ''}</div>
+                  <div class="summary-name">${escapeHtml(it.label)}</div>
                   <div class="summary-spec">${escapeHtml(it.spec || 'Standard')}</div>
+                  <div class="tt-qty-row">
+                    <div class="tt-qty">
+                      <button type="button" data-chk-dec="${idx}" aria-label="Decrease quantity" ${it.qty <= 1 || checkoutBusy ? 'disabled' : ''}>−</button>
+                      <span>${it.qty}</span>
+                      <button type="button" data-chk-inc="${idx}" aria-label="Increase quantity" ${it.qty >= 99 || checkoutBusy ? 'disabled' : ''}>+</button>
+                    </div>
+                    <button type="button" class="bag-item-remove tt-remove" data-chk-remove="${idx}" ${checkoutBusy ? 'disabled' : ''}>Remove</button>
+                  </div>
                 </div>
-                <div class="summary-price">${formatMoney(it.price * it.qty)}</div>
+                <div class="summary-price">${lineTotal != null ? formatMoney(lineTotal) : '…'}</div>
               </div>
-            `).join('')}
-          </div>
-          <div class="summary-row">
-            <span>Subtotal</span>
-            <span>${formatMoney(totals.subtotal)}</span>
-          </div>
-          ${totals.discount > 0 ? `<div class="summary-row tt-discount-row"><span>Discount (${escapeHtml(totals.code)})</span><span>−${formatMoney(totals.discount)}</span></div>` : ''}
-          <div class="summary-row">
-            <span>Shipping</span>
-            <span>${totals.shipping > 0 ? formatMoney(totals.shipping) : 'Free'}</span>
-          </div>
-          ${totals.tax > 0 ? `<div class="summary-row"><span>Tax</span><span>${formatMoney(totals.tax)}</span></div>` : ''}
-          <div class="summary-total">
-            <span>Total</span>
-            <span>${formatMoney(totals.total)}</span>
-          </div>
-        `;
+            `;
+          }).join('');
+          if (!data) return `<div class="summary-items">${items}</div>`;
+          return `
+            <div class="summary-items">${items}</div>
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>${formatMoney(data.subtotal)}</span>
+            </div>
+            ${data.discount > 0 ? `<div class="summary-row tt-discount-row"><span>Discount (${escapeHtml(data.couponCode || '')})</span><span>−${formatMoney(data.discount)}</span></div>` : ''}
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span>${data.shipping > 0 ? formatMoney(data.shipping) : 'Free'}</span>
+            </div>
+            ${data.tax > 0 ? `<div class="summary-row"><span>Tax</span><span>${formatMoney(data.tax)}</span></div>` : ''}
+            <div class="summary-total">
+              <span>Total</span>
+              <span>${formatMoney(data.total)}</span>
+            </div>
+          `;
+        };
 
-        const initialTotals = localTotals(checkoutItems, '');
         const countryDefault = checkoutCfg.defaultCountry || 'United States';
 
         shopWrap.innerHTML = `
@@ -2082,12 +2120,12 @@
               <p class="tt-coupon-msg" id="chkCouponMsg"></p>
               <p class="tt-form-msg" id="chkFormMsg" role="alert"></p>
 
-              <button type="submit" class="btn-primary" id="placeOrderBtn" style="width:100%;">Place Order — ${formatMoney(initialTotals.total)}</button>
+              <button type="submit" class="btn-primary" id="placeOrderBtn" style="width:100%;" disabled>Updating total…</button>
             </form>
 
             <div class="checkout-card">
               <h2 class="checkout-sec-title">Order Summary</h2>
-              <div id="checkoutSummary">${summaryHtml(initialTotals)}</div>
+              <div id="checkoutSummary">${summaryHtml(null)}</div>
             </div>
           </div>
         `;
@@ -2097,41 +2135,158 @@
         const couponMsg = document.getElementById('chkCouponMsg');
         const formMsg = document.getElementById('chkFormMsg');
         const couponInput = document.getElementById('chkCoupon');
+        const couponApplyBtn = document.getElementById('chkApplyCoupon');
 
-        const refreshSummary = () => {
-          const totals = localTotals(checkoutItems, appliedCoupon);
-          summaryEl.innerHTML = summaryHtml(totals);
-          const method = shopWrap.querySelector('input[name="payMethod"]:checked')?.value;
+        const updateOrderButton = () => {
+          if (checkoutBusy) return;
+          const method = shopWrap.querySelector('input[name="payMethod"]:checked')?.value || firstEnabledId;
           const prefix = method === 'stripe' ? 'Pay with Card' : 'Place Order';
-          orderBtn.textContent = `${prefix} — ${formatMoney(totals.total)}`;
-          return totals;
+          if (!checkoutItems.length) {
+            orderBtn.disabled = true;
+            orderBtn.textContent = 'Place Order';
+            return;
+          }
+          if (quoteLoading) {
+            orderBtn.disabled = true;
+            orderBtn.textContent = 'Updating total…';
+            return;
+          }
+          if (quoteError || !quote) {
+            orderBtn.disabled = true;
+            orderBtn.textContent = prefix;
+            return;
+          }
+          orderBtn.disabled = false;
+          orderBtn.textContent = `${prefix} — ${formatMoney(quote.total)}`;
+        };
+
+        const bindSummaryControls = () => {
+          summaryEl.querySelectorAll('[data-chk-dec]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (checkoutBusy) return;
+              const idx = parseInt(btn.dataset.chkDec, 10);
+              if (!checkoutItems[idx]) return;
+              const next = Math.max(1, (Number(checkoutItems[idx].qty) || 1) - 1);
+              if (next === checkoutItems[idx].qty) return;
+              checkoutItems[idx].qty = next;
+              requestQuote();
+            });
+          });
+          summaryEl.querySelectorAll('[data-chk-inc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (checkoutBusy) return;
+              const idx = parseInt(btn.dataset.chkInc, 10);
+              if (!checkoutItems[idx]) return;
+              const next = Math.min(99, (Number(checkoutItems[idx].qty) || 1) + 1);
+              if (next === checkoutItems[idx].qty) return;
+              checkoutItems[idx].qty = next;
+              requestQuote();
+            });
+          });
+          summaryEl.querySelectorAll('[data-chk-remove]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (checkoutBusy) return;
+              const idx = parseInt(btn.dataset.chkRemove, 10);
+              if (!checkoutItems[idx]) return;
+              checkoutItems.splice(idx, 1);
+              requestQuote();
+            });
+          });
+        };
+
+        const renderSummary = () => {
+          summaryEl.innerHTML = summaryHtml(quote);
+          if (checkoutItems.length) {
+            if (quoteLoading) {
+              summaryEl.insertAdjacentHTML('beforeend', '<p class="tt-quote-state">Updating total…</p>');
+            } else if (quoteError) {
+              summaryEl.insertAdjacentHTML('beforeend', `<p class="tt-quote-state tt-quote-error">${escapeHtml(quoteError)}</p>`);
+            }
+          }
+          bindSummaryControls();
+          updateOrderButton();
+        };
+
+        const requestQuote = async () => {
+          const seq = ++quoteSeq;
+          quote = null;
+          quoteError = '';
+          quoteLoading = true;
+          renderSummary();
+          if (!checkoutItems.length) {
+            quoteLoading = false;
+            renderSummary();
+            return;
+          }
+          if (requestedCoupon) {
+            couponMsg.textContent = 'Checking coupon…';
+            couponMsg.style.color = '';
+          }
+          try {
+            const res = await fetch('/api/orders', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                quote: true,
+                items: checkoutItems.map((it) => ({
+                  id: it.id,
+                  name: it.label,
+                  label: it.label,
+                  qty: it.qty,
+                  spec: it.spec,
+                  image: it.image
+                })),
+                couponCode: requestedCoupon
+              })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (seq !== quoteSeq) return;
+            if (!res.ok) throw new Error(data.error || 'Could not update your total. Please try again.');
+            quote = data;
+            quoteLoading = false;
+            if (requestedCoupon) {
+              if (data.couponCode) {
+                requestedCoupon = data.couponCode;
+                couponMsg.textContent = `Coupon ${data.couponCode} applied.`;
+                couponMsg.style.color = '#2A5C3E';
+              } else {
+                couponMsg.textContent = data.couponMessage || 'Coupon could not be applied.';
+                couponMsg.style.color = '#B83842';
+              }
+            } else {
+              couponMsg.textContent = '';
+              couponMsg.style.color = '';
+            }
+            renderSummary();
+          } catch (e) {
+            if (seq !== quoteSeq) return;
+            quote = null;
+            quoteLoading = false;
+            quoteError = e && e.message ? e.message : 'Could not update your total. Please try again.';
+            if (requestedCoupon) couponMsg.textContent = '';
+            renderSummary();
+          }
         };
 
         shopWrap.querySelectorAll('input[name="payMethod"]').forEach((radio) => {
-          radio.addEventListener('change', refreshSummary);
+          radio.addEventListener('change', updateOrderButton);
         });
 
-        document.getElementById('chkApplyCoupon').addEventListener('click', () => {
-          const raw = couponInput.value.trim().toUpperCase();
-          couponInputCode = raw;
-          if (!raw) {
-            appliedCoupon = '';
+        couponApplyBtn.addEventListener('click', () => {
+          if (checkoutBusy) return;
+          requestedCoupon = couponInput.value.trim().toUpperCase();
+          if (!requestedCoupon) {
             couponMsg.textContent = '';
             couponMsg.style.color = '';
-            refreshSummary();
-            return;
           }
-          const check = localTotals(checkoutItems, raw);
-          if (check.coupon) {
-            appliedCoupon = raw;
-            couponMsg.textContent = `Coupon ${check.code} applied.`;
-            couponMsg.style.color = '#2A5C3E';
-          } else {
-            appliedCoupon = '';
-            couponMsg.textContent = check.couponIssue || 'Coupon could not be applied.';
-            couponMsg.style.color = '#B83842';
+          requestQuote();
+        });
+
+        couponInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            couponApplyBtn.click();
           }
-          refreshSummary();
         });
 
         document.getElementById('chkBackBtn').addEventListener('click', () => {
@@ -2144,6 +2299,9 @@
           ev.preventDefault();
           if (checkoutBusy) return;
           formMsg.textContent = '';
+          if (!checkoutItems.length) { formMsg.textContent = 'Your bag is empty.'; return; }
+          if (quoteLoading) { formMsg.textContent = 'Your total is still updating. Please wait a moment.'; return; }
+          if (quoteError || !quote) { formMsg.textContent = quoteError || 'Could not confirm your total. Please try again.'; return; }
           const val = (id) => (document.getElementById(id)?.value || '').trim();
           const customer = {
             name: val('chkName'),
@@ -2162,8 +2320,9 @@
           if (checkoutCfg.requireEmail && !customer.email) { formMsg.textContent = 'Please enter your email address.'; return; }
           if (!customer.address1 || !customer.city || !customer.country) { formMsg.textContent = 'Please complete your shipping address.'; return; }
 
-          const paymentMethod = shopWrap.querySelector('input[name="payMethod"]:checked')?.value || 'cod';
+          const paymentMethod = shopWrap.querySelector('input[name="payMethod"]:checked')?.value || firstEnabledId;
           checkoutBusy = true;
+          renderSummary();
           orderBtn.disabled = true;
           orderBtn.textContent = 'Placing order…';
 
@@ -2183,7 +2342,8 @@
                 })),
                 customer,
                 paymentMethod,
-                couponCode: appliedCoupon
+                couponCode: requestedCoupon,
+                source: 'storefront'
               })
             });
             const order = await orderRes.json().catch(() => ({}));
@@ -2209,18 +2369,17 @@
             }
 
             if (checkoutFromBag) {
-              bagItems = [];
-              saveBag();
+              deductPurchasedFromBag(Array.isArray(order.items) ? order.items : checkoutItems);
             }
             showOrderConfirmation(order);
           } catch (e) {
             formMsg.textContent = e && e.message ? e.message : 'Something went wrong. Please try again.';
             checkoutBusy = false;
-            orderBtn.disabled = false;
-            refreshSummary();
+            renderSummary();
           }
         });
 
+        requestQuote();
         layout();
       }
 
