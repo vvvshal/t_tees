@@ -3,5 +3,10 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "cleanUrls": false,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "lib/**"
+    }
+  }
 }

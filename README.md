@@ -19,12 +19,7 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-Local API calls run through Vite middleware (`vite.config.ts`) and store data in the local JSON files. If no passwords are configured, local defaults are:
-
-- Admin: `admin123`
-- Setup: `setup123`
-
-Copy `.env.example` to `.env` to override locally.
+Local API calls run through Vite middleware (`vite.config.ts`) and store data in the local JSON files. There are no default admin or setup passwords; copy `.env.example` to `.env` and set `ADMIN_PASSWORD` and `SETUP_PASSWORD` before signing in.
 
 ## Deploying to Vercel
 

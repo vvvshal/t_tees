@@ -171,6 +171,7 @@
     .garments {
       position: fixed;
       inset: 0;
+      z-index: 3;
       pointer-events: none;
     }
 
@@ -382,6 +383,7 @@
     .open-ui {
       position: fixed;
       inset: 0;
+      z-index: 5;
       pointer-events: none;
       display: none;
     }
@@ -480,17 +482,18 @@
       z-index: 6;
       color: var(--ink);
       line-height: 0.98;
+      white-space: nowrap;
       pointer-events: none;
     }
 
     .cfg-title-top {
-      display: block;
+      display: inline;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
 
     .cfg-title-sub {
-      display: block;
+      display: inline;
       font-family: "Newsreader", Georgia, serif;
       font-style: italic;
       font-weight: 400;
@@ -1312,6 +1315,10 @@
       align-items: start;
     }
 
+    .checkout-grid > * {
+      min-width: 0;
+    }
+
     .checkout-card {
       background: #FFFFFF;
       border: 1px solid #E4E7EE;
@@ -1502,6 +1509,15 @@
       .checkout-grid {
         grid-template-columns: 1fr;
         gap: 28px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .checkout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .checkout-grid > * {
+        min-width: 0;
       }
     }
 
@@ -2046,22 +2062,22 @@
   </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <nav class="nav" id="nav" aria-label="Primary">
-      <a href="#home" class="logo" id="logo" aria-label="Trendy tees — home">
-        <svg class="logo-svg" viewBox="0 0 172 26" role="img" aria-label="Trendy tees">
-          <text x="0" y="21" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="25" letter-spacing="1.1">TRENDY TEES</text>
-        </svg>
-      </a>
-      <div class="nav-links" id="navLinks">
-        <a href="#home" class="nav-link" id="navHome">Home</a>
-        <a href="#products" class="nav-link" id="navProducts">Shop all</a>
-        <a href="#customize" class="nav-link" id="navCustomize">Customize</a>
-        <a href="#journal" class="nav-link" id="navJournal">Journal</a>
-        <a href="#bag" class="nav-link nav-bag" id="navBag">Bag (0)</a>
-      </div>
-    </nav>
+  <nav class="nav" id="nav" aria-label="Primary">
+    <a href="#home" class="logo" id="logo" aria-label="Trendy tees — home">
+      <svg class="logo-svg" viewBox="0 0 172 26" role="img" aria-label="Trendy tees">
+        <text x="0" y="21" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="25" letter-spacing="1.1">TRENDY TEES</text>
+      </svg>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#home" class="nav-link" id="navHome">Home</a>
+      <a href="#products" class="nav-link" id="navProducts">Shop all</a>
+      <a href="#customize" class="nav-link" id="navCustomize">Customize</a>
+      <a href="#journal" class="nav-link" id="navJournal">Journal</a>
+      <a href="#bag" class="nav-link nav-bag" id="navBag">Bag (0)</a>
+    </div>
+  </nav>
 
+  <div class="stage" id="stage">
     <div class="panel" id="panel" role="button" tabindex="-1" aria-label="Style Sunset Tee"></div>
 
     <div class="garments" id="garments" aria-hidden="true"></div>

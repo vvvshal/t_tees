@@ -751,7 +751,9 @@
         stageBuyNow.style.left = `${mobile ? X(22) : X(72)}px`;
         stageBuyNow.style.top = `${mobile ? Y(640) : Y(854)}px`;
         stageBuyNow.style.transform = stageBuyNow.classList.contains('shown') ? 'translateY(0)' : 'translateY(8px)';
-        styleItBtn.style.left = mobile ? `${X(22) + 138 * u}px` : `${X(72) + 154 * u}px`;
+        styleItBtn.style.left = mobile
+          ? `${X(22) + stageBuyNow.getBoundingClientRect().width + 10}px`
+          : `${X(72) + 154 * u}px`;
         styleItBtn.style.top = `${mobile ? Y(640) : Y(854)}px`;
         stageCategory.style.fontSize = `${Math.max(10, 11 * u)}px`;
 
@@ -2613,7 +2615,7 @@
           </div>
           <button type="button" class="bag-checkout-btn" id="bagCheckoutBtn">Checkout</button>
         ` : `
-          <p style="font-size:14px;color:rgba(14,20,38,0.62);">Your bag is empty.</p>
+          <p style="font-size:14px;color:rgba(246,242,238,0.62);">Your bag is empty.</p>
         `;
         drawerBody.querySelectorAll('[data-bag-plus]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -2687,7 +2689,7 @@
             }).join('')}
           </div>
         ` : `
-          <p style="font-size:14px;color:rgba(14,20,38,0.62);">Nothing saved yet. Tap the heart on a piece to keep it here.</p>
+          <p style="font-size:14px;color:rgba(246,242,238,0.62);">Nothing saved yet. Tap the heart on a piece to keep it here.</p>
         `;
         drawerBody.querySelectorAll('[data-saved-view]').forEach((btn) => {
           btn.addEventListener('click', () => {
